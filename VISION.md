@@ -18,3 +18,4 @@ carry the date and evidence.
 | 11 | 2026-12-08 | Rename from Jimny Dash to Dashboard | Shipped 2026-12-08 |
 | 12 | 2026-12-08 | Match the layout and conventions of the timathomas repos | Shipped 2026-12-08 — `web/` + Pages workflow, CLAUDE.md, verify skill, GPL-3.0, boondock_map JS style |
 | 13 | 2026-12-08 | Edit the app by talking to Claude on the phone, with changes pushed live | Shipped 2026-12-08 — repo connected to Claude; Pages deploys on push; Suggest-a-change button opens an issue |
+| 14 | 2026-12-08 | Dashcam: record the road while driving | Open — possible in the web app (rear camera + MediaRecorder) while the app is on screen; limits on storage, background and Split View not yet checked on the phone |
