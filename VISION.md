@@ -17,3 +17,4 @@ carry the date and evidence.
 | 10 | 2026-12-08 | Floating speed over Apple Maps via Picture in Picture (proposed by Claude) | Open — experimental; iOS likely pauses GPS for a backgrounded page |
 | 11 | 2026-12-08 | Rename from Jimny Dash to Dashboard | Shipped 2026-12-08 |
 | 12 | 2026-12-08 | Match the layout and conventions of the timathomas repos | Shipped 2026-12-08 — `web/` + Pages workflow, CLAUDE.md, verify skill, GPL-3.0, boondock_map JS style |
+| 13 | 2026-12-08 | Edit the app by talking to Claude on the phone, with changes pushed live | Shipped 2026-12-08 — repo connected to Claude; Pages deploys on push; Suggest-a-change button opens an issue |

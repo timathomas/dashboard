@@ -25,6 +25,8 @@ works with no signal after the first visit.
 - **Themes:** dark, light, and red for night. A mirrored mode for a windshield
   reflection.
 - **GPX export** of the trip's track.
+- **Suggest a change:** a button in Settings that opens a new GitHub issue on
+  this repo, so a change can be dictated from the phone.
 
 ## Use on the phone
 
