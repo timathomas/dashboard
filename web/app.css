@@ -1,36 +1,46 @@
-/* Dashboard styles. Themes are the [data-theme] blocks at the top: dark (default), light, red (night). */
+/* Dashboard styles. Themes are the [data-theme] blocks at the top: dark (default), light, red (night).
+   Colours follow the CiDR Lab palette as boondock_map uses it (BRAND.md there): dark navy
+   surfaces, cool blue text, CiDR red for accents and alerts. Yellow only for warnings; no purple. */
 :root {
-  --bg: #101211;
-  --panel: #1a1d1b;
-  --line: #2c312e;
-  --ink: #f3f2ea;
-  --dim: #8f9691;
-  --acc: #e6cf1f;
-  --warn: #ff9f1c;
-  --bad: #e5392f;
-  --ok: #5fc27a;
+  --bg: #10151c;
+  --panel: #19222c; /* CiDR dark navy */
+  --line: #223754; /* CiDR blue navy */
+  --ink: #e8eef4; /* CiDR cool blue */
+  --dim: rgba(232, 238, 244, 0.58);
+  --acc: #f9322b; /* CiDR red */
+  --on: #ffffff; /* text on --acc */
+  --arc: #e8eef4; /* speed arc, elevation profile */
+  --warn: #fbbf24;
+  --bad: #f9322b;
+  --ok: #34d399;
 }
+/* Light: the CiDR red darkened to #C1211A to clear 4.5:1 on white, as in boondock_map */
 [data-theme='light'] {
-  --bg: #ecece6;
-  --panel: #fff;
-  --line: #d3d4cd;
-  --ink: #0d0f0e;
-  --dim: #555b57;
-  --acc: #2a6a36;
-  --warn: #c76a00;
-  --bad: #c8231a;
-  --ok: #2a8a43;
+  --bg: #eef2f7;
+  --panel: #ffffff;
+  --line: #dbe4ef;
+  --ink: #10151c;
+  --dim: rgba(16, 21, 28, 0.62);
+  --acc: #c1211a;
+  --on: #ffffff;
+  --arc: #223754;
+  --warn: #a26a04;
+  --bad: #c1211a;
+  --ok: #0f8a5f;
 }
+/* Night red: everything in the red band to keep dark adaptation */
 [data-theme='red'] {
-  --bg: #000;
-  --panel: #0b0101;
-  --line: #2b0705;
-  --ink: #ff3b2f;
-  --dim: #8e2018;
-  --acc: #ff3b2f;
-  --warn: #ff3b2f;
-  --bad: #ff3b2f;
-  --ok: #a3241b;
+  --bg: #0a0302;
+  --panel: #140503;
+  --line: #280b07;
+  --ink: #ff8a65;
+  --dim: rgba(255, 138, 101, 0.62);
+  --acc: #ff6a4a;
+  --on: #140503;
+  --arc: #ff8a65;
+  --warn: #ff7043;
+  --bad: #ff3b30;
+  --ok: #ff9e7a;
 }
 * {
   box-sizing: border-box;
@@ -106,7 +116,7 @@ main {
 }
 .arcfg {
   fill: none;
-  stroke: var(--acc);
+  stroke: var(--arc);
   stroke-width: 16;
   transition: stroke-dasharray 0.25s linear;
 }
@@ -156,6 +166,7 @@ main {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
+  container: pages / inline-size;
 }
 .track {
   display: flex;
@@ -297,8 +308,8 @@ main {
   height: 100%;
 }
 #prof .area {
-  fill: color-mix(in srgb, var(--acc) 28%, transparent);
-  stroke: var(--acc);
+  fill: color-mix(in srgb, var(--arc) 22%, transparent);
+  stroke: var(--arc);
   stroke-width: 2;
 }
 #prof .ax {
@@ -306,7 +317,7 @@ main {
   font-size: 12px;
 }
 #prof .now {
-  fill: var(--acc);
+  fill: var(--arc);
 }
 .empty {
   fill: var(--dim);
@@ -371,7 +382,7 @@ main {
 }
 .btn.primary {
   background: var(--acc);
-  color: #111;
+  color: var(--on);
 }
 .btn.danger {
   background: color-mix(in srgb, var(--bad) 22%, transparent);
@@ -427,8 +438,14 @@ a.btn {
 }
 .navBtns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
+}
+/* four across when the pages column is wide enough, else two by two (never 3 + 1) */
+@container pages (min-width: 32em) {
+  .navBtns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .navBtns .btn {
   padding: 8px 4px;
@@ -596,7 +613,7 @@ input[type='checkbox'] {
 }
 .seg button.on {
   background: var(--acc);
-  color: #111;
+  color: var(--on);
   font-weight: 600;
 }
 .wpForm {
@@ -678,7 +695,7 @@ input[type='checkbox'] {
   flex-direction: column;
   gap: 2px;
   font-size: 13px;
-  color: #f3f2ea;
+  color: #e8eef4;
   text-shadow: 0 1px 3px #000;
 }
 .camBtns {

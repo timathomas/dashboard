@@ -22,7 +22,8 @@ works with no signal after the first visit.
 - **Nav page:** a breadcrumb trail (heading-up or north-up), pinned spots, the
   straight-line distance and bearing to a destination, and one tap to hand the
   destination to Apple Maps or Google Maps for turn-by-turn.
-- **Themes:** dark, light, and red for night. A mirrored mode for a windshield
+- **Themes:** dark, light, and red for night, in the CiDR Lab palette (navy,
+  cool blue, CiDR red). A mirrored mode for a windshield
   reflection.
 - **GPX export** of the trip's track.
 - **Dashcam (Cam page):** records the road from the back camera in one-minute

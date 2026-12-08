@@ -38,6 +38,10 @@ indent (`npx prettier --no-semi --single-quote --print-width 100 --arrow-parens 
   signs, compass bias in the mount, and Split View behaviour on the iPhone Duo
   can't be checked headless; say so rather than calling them verified.
 - **Keep the README's feature list current** in the same commit as the change.
+- **Colours follow the CiDR Lab palette** as `boondock_map/BRAND.md` sets it out
+  (Tim, 2026-12-08): dark navy surfaces, cool blue text, CiDR red `#F9322B`
+  for accents and alerts. Yellow only as an accent (warnings); purple only in
+  special cases. The tokens live at the top of `web/app.css`.
 
 ## Repo orientation
 
