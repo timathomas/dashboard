@@ -1,2 +1,15 @@
+# macOS
 .DS_Store
+
+# Node tooling (prettier, puppeteer for the verify skill)
 node_modules/
+package-lock.json
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Local secrets and logs
+.env
+*.log
