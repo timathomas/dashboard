@@ -69,6 +69,7 @@ button {
 }
 #app {
   height: 100%;
+  height: 100dvh;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
@@ -376,6 +377,12 @@ main {
   background: color-mix(in srgb, var(--bad) 22%, transparent);
   color: var(--bad);
 }
+.btn {
+  white-space: nowrap;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .btn[disabled] {
   opacity: 0.35;
   pointer-events: none;
@@ -401,9 +408,12 @@ a.btn {
 }
 .navInfo {
   position: absolute;
-  left: 10px;
+  left: 8px;
   top: 8px;
-  right: 10px;
+  max-width: calc(100% - 16px);
+  padding: 4px 8px 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
   pointer-events: none;
 }
 .navInfo b {
@@ -417,7 +427,7 @@ a.btn {
 }
 .navBtns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr));
   gap: 6px;
 }
 .navBtns .btn {

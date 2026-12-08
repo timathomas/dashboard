@@ -507,8 +507,11 @@ function drawMap() {
     if (d < 4000) ext = Math.max(ext, d)
   }
   const cx = Wd / 2,
-    cy = H * 0.58,
-    sc = (Math.min(Wd / 2, H * 0.42) - 14 * dpr) / ext
+    // Keep the rings below the distance box in the top-left corner
+    top = Math.min(H * 0.3, 64 * dpr),
+    cy = (H + top) / 2,
+    R0 = Math.min(Wd / 2, (H - top) / 2),
+    sc = (R0 - 14 * dpr) / ext
   const P = (la, lo) => {
     const e = (lo - lon0) * kx,
       n = (la - lat0) * ky
@@ -543,8 +546,12 @@ function drawMap() {
     x.beginPath()
     x.arc(sx, sy, 5 * dpr, 0, 7)
     x.fill()
-    x.fillStyle = dim
-    x.fillText('start', sx + 8 * dpr, sy + 4 * dpr)
+    // Label the start only once you've moved away from it; next to the
+    // position arrow it collides with the arrow (seen in Split View, 2026-12-08).
+    if (Math.hypot(sx - cx, sy - cy) > 48 * dpr) {
+      x.fillStyle = dim
+      x.fillText('start', sx + 8 * dpr, sy + 4 * dpr)
+    }
   }
   W.forEach((w, i) => {
     const [a, b] = P(w.lat, w.lon)
@@ -562,7 +569,7 @@ function drawMap() {
     const [a, b] = P(w.lat, w.lon)
     if (a < 0 || a > Wd || b < 0 || b > H) {
       const ang = Math.atan2(b - cy, a - cx),
-        rr = Math.min(Wd / 2, H * 0.42) - 10 * dpr,
+        rr = R0 - 10 * dpr,
         ex = cx + Math.cos(ang) * rr,
         ey = cy + Math.sin(ang) * rr
       x.save()
@@ -596,7 +603,7 @@ function drawMap() {
   x.fillStyle = dim
   x.font = `600 ${13 * dpr}px -apple-system,sans-serif`
   x.textAlign = 'center'
-  const nr = Math.min(Wd / 2, H * 0.42) - 4 * dpr
+  const nr = R0 - 4 * dpr
   x.fillText('N', cx - si * nr, cy - co * nr + 5 * dpr)
 }
 

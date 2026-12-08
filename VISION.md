@@ -19,3 +19,4 @@ carry the date and evidence.
 | 12 | 2026-12-08 | Match the layout and conventions of the timathomas repos | Shipped 2026-12-08 — `web/` + Pages workflow, CLAUDE.md, verify skill, GPL-3.0, boondock_map JS style |
 | 13 | 2026-12-08 | Edit the app by talking to Claude on the phone, with changes pushed live | Shipped 2026-12-08 — repo connected to Claude; Pages deploys on push; Suggest-a-change button opens an issue |
 | 14 | 2026-12-08 | Dashcam: record the road while driving | Open — possible in the web app (rear camera + MediaRecorder) while the app is on screen; limits on storage, background and Split View not yet checked on the phone |
+| 15 | 2026-12-08 | Fix overlapping text in the Split View pane (screenshot from the Duo) | Shipped 2026-12-08 — nav buttons wrap 2×2, distance text on its own backing, map moved below it, "start" label hidden next to the arrow, full-height pane via 100dvh; checked headless at 380×545, not yet on the Duo |
