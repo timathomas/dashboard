@@ -10,13 +10,14 @@
  * Bump CACHE on any change to the SHELL list.
  */
 
-const CACHE = 'dashboard-shell-v1'
+const CACHE = 'dashboard-shell-v2'
 
 const SHELL = [
   './',
   './index.html',
   './app.css',
   './app.js',
+  './dashcam.js',
   './manifest.webmanifest',
   './icons/icon-32.png',
   './icons/icon-192.png',

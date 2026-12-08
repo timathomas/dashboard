@@ -131,15 +131,33 @@
                 <a class="btn" id="google" target="_blank" rel="noopener">Google Maps</a>
               </div>
             </div>
+
+            <div class="page cam">
+              <div class="tile camView">
+                <video id="camVideo" playsinline muted autoplay></video>
+                <div class="camOff" id="camOff">Dashcam off</div>
+                <div class="camInfo"><span id="camStat"></span><span id="camMsg"></span></div>
+              </div>
+              <div class="camBtns">
+                <button class="btn primary" id="camRec">Start dashcam</button>
+                <button class="btn" id="camKeep">Save this moment</button>
+                <button class="btn toggle on" id="camJolt" aria-pressed="true">
+                  Jolt save: on
+                </button>
+              </div>
+              <ul id="incList"></ul>
+            </div>
           </div>
           <div class="dots" id="dots">
-            <button class="on">Drive</button><button>Trail</button><button>Nav</button>
+            <button class="on">Drive</button><button>Trail</button><button>Nav</button
+            ><button>Cam</button>
           </div>
         </section>
       </main>
       <footer>
         <div id="gps"><i></i><span id="gpsT">Starting GPS</span></div>
         <span id="wake"></span>
+        <button id="recDot" hidden aria-label="Dashcam recording">REC</button>
         <span id="clock">--:--</span>
         <button class="ico" id="themeBtn" aria-label="Cycle theme">
           <svg viewBox="0 0 24 24">
@@ -154,6 +172,12 @@
           </svg>
         </button>
       </footer>
+    </div>
+
+    <div id="toast" hidden>
+      <span id="toastT"></span>
+      <button class="btn primary" id="toastSave">Save to Photos</button>
+      <button class="btn" id="toastX" aria-label="Dismiss">✕</button>
     </div>
 
     <div class="overlay" id="start">
@@ -234,6 +258,28 @@
         </div>
         <p class="err" id="wpErr"></p>
         <ul id="wpList"></ul>
+        <h3>Dashcam</h3>
+        <div class="row">
+          <span>Jolt sensitivity</span>
+          <div class="seg" data-k="joltG">
+            <button data-v="2">Light 2 g</button><button data-v="3">Normal 3 g</button
+            ><button data-v="4">Hard 4 g</button>
+          </div>
+        </div>
+        <label class="row"
+          ><span
+            >Record audio<br /><small
+              >Washington needs everyone's consent to record a private conversation</small
+            ></span
+          ><input type="checkbox" id="camAudio"
+        /></label>
+        <div class="tripBtns">
+          <button class="btn danger" id="camClear">Clear rolling footage</button>
+        </div>
+        <p class="note">
+          Keeps the last 30 one-minute clips (about 340 MB). Locked incidents stay until you delete
+          them. Recording runs only while Dashboard is on screen.
+        </p>
         <h3>Trip</h3>
         <div class="tripBtns">
           <button class="btn" id="gpx">Export track (GPX)</button
@@ -253,7 +299,9 @@
             >Suggest a change</a
           >
         </div>
-        <p class="note">Opens a new GitHub issue on timathomas/dashboard. Dictate the change there.</p>
+        <p class="note">
+          Opens a new GitHub issue on timathomas/dashboard. Dictate the change there.
+        </p>
       </div>
     </div>
     <script type="module" src="app.js"></script>

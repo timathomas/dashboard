@@ -26,7 +26,12 @@ There is no build, so the check is the page itself.
 5. Check the three pages (swipe = set `#track.scrollLeft` to n × its width),
    landscape 844×390 and portrait 390×844, and a half-width pane (~420×390)
    for Split View. Themes: set `data-theme` on `<html>` to `light` or `red`.
-6. Watch `pageerror` and console errors — one script error blanks every tile.
+6. Dashcam: launch Chromium/Brave with `--use-fake-ui-for-media-stream
+   --use-fake-device-for-media-stream` for a test-pattern camera. A jolt is
+   `window.dispatchEvent(new DeviceMotionEvent('devicemotion',
+   { acceleration: { x: 30, y: 20, z: 15 } }))` (about 4 g); the locked clip
+   lands in IndexedDB `dashcam` 30 s later.
+7. Watch `pageerror` and console errors — one script error blanks every tile.
 
 Only the phone in the Jimny can answer: inclinometer signs in the mount,
 compass bias, GPS altitude accuracy, and Split View on the iPhone Duo. Say so

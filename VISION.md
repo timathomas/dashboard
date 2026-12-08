@@ -18,5 +18,6 @@ carry the date and evidence.
 | 11 | 2026-12-08 | Rename from Jimny Dash to Dashboard | Shipped 2026-12-08 |
 | 12 | 2026-12-08 | Match the layout and conventions of the timathomas repos | Shipped 2026-12-08 — `web/` + Pages workflow, CLAUDE.md, verify skill, GPL-3.0, boondock_map JS style |
 | 13 | 2026-12-08 | Edit the app by talking to Claude on the phone, with changes pushed live | Shipped 2026-12-08 — repo connected to Claude; Pages deploys on push; Suggest-a-change button opens an issue |
-| 14 | 2026-12-08 | Dashcam: record the road while driving | Open — possible in the web app (rear camera + MediaRecorder) while the app is on screen; limits on storage, background and Split View not yet checked on the phone |
+| 14 | 2026-12-08 | Dashcam: record the road while driving | Shipped 2026-12-08 with row 16 |
 | 15 | 2026-12-08 | Fix overlapping text in the Split View pane (screenshot from the Duo) | Shipped 2026-12-08 — nav buttons wrap 2×2, distance text on its own backing, map moved below it, "start" label hidden next to the arrow, full-height pane via 100dvh; checked headless at 380×545, not yet on the Duo |
+| 16 | 2026-12-08 | Dashcam with rolling 30 minutes; save to Photos on a significant jolt; jolt detection as an on/off button, default on | Shipped 2026-12-08 — Cam page, 1-min clips in IndexedDB, newest 30 kept; jolt locks clips before/during/after and offers Save to Photos (one tap: iOS allows no automatic save); headless check with a fake camera: recording, simulated 4 g jolt, locked clip, toggle saved. Not yet on the Duo |

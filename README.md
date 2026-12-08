@@ -25,6 +25,12 @@ works with no signal after the first visit.
 - **Themes:** dark, light, and red for night. A mirrored mode for a windshield
   reflection.
 - **GPX export** of the trip's track.
+- **Dashcam (Cam page):** records the road from the back camera in one-minute
+  clips and keeps the last 30 (about 30 minutes, ~340 MB). **Jolt save**, on by
+  default with a button to turn it off, locks the clip before, during and after
+  a sudden jolt (2, 3 or 4 g, set in Settings) so it isn't overwritten.
+  **Save this moment** does the same by hand. Each locked incident has a
+  **Save to Photos** button. Audio is off by default.
 - **Suggest a change:** a button in Settings that opens a new GitHub issue on
   this repo, so a change can be dictated from the phone.
 
@@ -57,7 +63,8 @@ trip and destinations are kept in the phone's local storage.
 ## Files
 
 - `web/index.html` is the page; `web/app.css` holds the styles and the three
-  themes; `web/app.js` holds everything else, in labelled sections.
+  themes; `web/app.js` holds everything else, in labelled sections, except the
+  dashcam, which is `web/dashcam.js`.
 - `web/sw.js` caches the app for offline use. Bump `CACHE` there when the
   file list changes.
 - `web/manifest.webmanifest` and `web/icons/` make it installable. The icons
@@ -76,8 +83,13 @@ GPS only works from the Pages address.
 - No voice turn-by-turn. The Nav page is a straight-line bearing and a
   breadcrumb trail with no map tiles, so it works with no signal.
 - Location updates only while the app is on screen.
-- Not yet checked on the phone in the Jimny: the inclinometer's signs, and
-  compass bias in the mount.
+- Dashcam footage can't go to Photos on its own: iOS only lets a web app save
+  a video from a tap in the share sheet, so a jolt locks the footage and waits
+  for one tap. Recording also stops when Dashboard leaves the screen, and the
+  browser can clear stored clips if the phone runs short of space.
+- Not yet checked on the phone in the Jimny: the inclinometer's signs,
+  compass bias in the mount, the dashcam in Split View, and how hard a jolt
+  the mount itself gives on rough roads.
 
 ## Disclaimer — use at your own risk
 

@@ -8,6 +8,8 @@
  * uses 'dashdemo.' so it never touches real data).
  */
 
+import { initDashcam } from './dashcam.js'
+
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)]
 const DEMO = new URLSearchParams(location.search).has('demo')
@@ -43,6 +45,10 @@ const DEF = {
   mirror: false,
   northUp: false,
   cal: null,
+  camOn: false,
+  jolt: true,
+  joltG: '3',
+  camAudio: false,
 }
 const S = Object.assign({}, DEF, LS.get('settings', {}))
 const saveS = () => LS.set('settings', S)
@@ -127,8 +133,7 @@ const gMax = () => (S.units === 'imp' ? S.gmaxImp : S.gmaxMet)
 const fmtDist = m => {
   const u = U()
   const small = m * u.small
-  if (small < 1000)
-    return Math.round(small / 10) * 10 + ' ' + u.smallL
+  if (small < 1000) return Math.round(small / 10) * 10 + ' ' + u.smallL
   const d = m * u.dist
   return (d < 10 ? d.toFixed(1) : Math.round(d)) + ' ' + u.distL
 }
@@ -326,6 +331,7 @@ function start() {
     })
   else onErr({ code: 0, message: 'not available' })
   wake()
+  cam.resume()
 }
 $('#go').onclick = start
 
@@ -769,7 +775,7 @@ track.addEventListener(
 )
 addEventListener('keydown', e => {
   if (!$('#sheet').hidden) return
-  if (e.key === 'ArrowRight') goPage(Math.min(2, curPage + 1))
+  if (e.key === 'ArrowRight') goPage(Math.min(dots.length - 1, curPage + 1))
   if (e.key === 'ArrowLeft') goPage(Math.max(0, curPage - 1))
 })
 addEventListener('resize', () => {
@@ -792,7 +798,9 @@ function applyS() {
   $('#tripU').textContent = u.distL
   $('#alert').value = Math.round(S.alertMs * u.spd)
   $('#gmax').value = gMax()
-  ;['mirror', 'northUp', 'beep', 'invPitch', 'invRoll'].forEach(k => ($('#' + k).checked = !!S[k]))
+  ;['mirror', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+    k => ($('#' + k).checked = !!S[k]),
+  )
   $('#pitchWarn').value = S.pitchWarn
   $('#rollWarn').value = S.rollWarn
   buildGauge()
@@ -805,7 +813,7 @@ $$('.seg button').forEach(
       applyS()
     }),
 )
-;['mirror', 'northUp', 'beep', 'invPitch', 'invRoll'].forEach(
+;['mirror', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
   k =>
     ($('#' + k).onchange = e => {
       S[k] = e.target.checked
@@ -1002,6 +1010,7 @@ $('#gpx').onclick = () => {
 }
 
 applyS()
+const cam = initDashcam({ S, saveS, live, U, goPage })
 if (DEMO) {
   $('#start h1').textContent = 'Dashboard demo'
   $('#start p').textContent =
