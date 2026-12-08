@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
+    />
+    <title>Dashboard</title>
+    <meta
+      name="description"
+      content="Phone dashboard for the Jimny: GPS speed in mph, altitude, inclinometer, breadcrumb nav."
+    />
+    <meta name="theme-color" content="#101211" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-32.png" sizes="32x32" />
+    <link rel="icon" href="icons/icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Dashboard" />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <div id="app">
+      <main>
+        <section class="speed" id="speedBox" title="Tap to swap mph / km/h">
+          <svg id="gauge" viewBox="0 0 300 290" preserveAspectRatio="xMidYMid meet">
+            <path id="arcBg" class="arcbg" />
+            <path id="arcFg" class="arcfg" pathLength="1000" stroke-dasharray="0 1000" />
+            <g id="ticks"></g>
+            <text id="spd" x="150" y="176">0</text>
+            <text id="spdU" class="unit" x="150" y="206">mph</text>
+            <text id="spd2" class="sec" x="150" y="234">0 km/h</text>
+            <text id="maxT" class="sec" x="150" y="280">max 0</text>
+          </svg>
+        </section>
+
+        <section class="pages">
+          <div class="track" id="track">
+            <div class="page drive">
+              <div class="tile alt">
+                <div class="l"><span>Altitude</span><span id="altAcc"></span></div>
+                <div class="v"><span id="alt">—</span><small id="altU">ft</small></div>
+              </div>
+              <div class="tile hdg">
+                <div class="l"><span>Heading</span><span id="hdgSrc"></span></div>
+                <div class="v"><span id="hdgC">—</span><small id="hdgD"></small></div>
+                <svg id="tape"></svg>
+              </div>
+              <div class="tile prof">
+                <div class="l"><span>Elevation this trip</span><span id="ascT"></span></div>
+                <div class="fig"><svg id="prof"></svg></div>
+              </div>
+              <div class="tile sm">
+                <div class="l">Trip</div>
+                <div class="v"><span id="trip">0.0</span><small id="tripU">mi</small></div>
+              </div>
+              <div class="tile sm">
+                <div class="l">Moving</div>
+                <div class="v" id="moving">0:00</div>
+              </div>
+              <div class="tile sm">
+                <div class="l">Avg</div>
+                <div class="v"><span id="avg">0</span><small class="uSpd">mph</small></div>
+              </div>
+              <div class="tile sm" id="gradeT1">
+                <div class="l">Grade</div>
+                <div class="v"><span class="grade">—</span><small>%</small></div>
+              </div>
+            </div>
+
+            <div class="page trail">
+              <div class="tile inc" id="pitchT">
+                <div class="l"><span>Pitch</span><span id="calNote"></span></div>
+                <svg viewBox="0 0 200 120">
+                  <line class="gnd" x1="0" y1="104" x2="200" y2="104" />
+                  <g id="jSide">
+                    <circle class="whl" cx="20" cy="66" r="15" />
+                    <path class="body" d="M30 84V34q0-6 6-6h92q5 0 7 4l12 20h22q6 0 6 6v26z" />
+                    <rect class="win" x="44" y="36" width="38" height="18" rx="2" />
+                    <path class="win" d="M88 36h34l10 18H88z" />
+                    <circle class="whl" cx="60" cy="88" r="16" />
+                    <circle class="whl" cx="150" cy="88" r="16" />
+                  </g>
+                </svg>
+                <div class="v"><span id="pitch">0°</span><small id="pitchD">level</small></div>
+              </div>
+              <div class="tile inc" id="rollT">
+                <div class="l"><span>Roll</span><span>rear view</span></div>
+                <svg viewBox="0 0 200 120">
+                  <line class="gnd" x1="0" y1="104" x2="200" y2="104" />
+                  <g id="jRear">
+                    <rect class="whl" x="52" y="80" width="20" height="24" rx="4" />
+                    <rect class="whl" x="128" y="80" width="20" height="24" rx="4" />
+                    <path class="body" d="M56 88V34q0-8 8-8h72q8 0 8 8v54z" />
+                    <rect class="win" x="66" y="34" width="68" height="18" rx="3" />
+                    <circle class="whl" cx="100" cy="68" r="15" />
+                    <circle class="win" cx="100" cy="68" r="6" />
+                  </g>
+                </svg>
+                <div class="v"><span id="roll">0°</span><small id="rollD">level</small></div>
+              </div>
+              <div class="tile sm" id="gradeT2">
+                <div class="l">Grade</div>
+                <div class="v"><span class="grade">—</span><small>%</small></div>
+              </div>
+              <div class="tile sm">
+                <div class="l">Climb</div>
+                <div class="v"><span id="asc">0</span><small class="uAlt">ft</small></div>
+              </div>
+              <div class="tile sm">
+                <div class="l">Drop</div>
+                <div class="v"><span id="desc">0</span><small class="uAlt">ft</small></div>
+              </div>
+              <div class="tile sm"><button class="btn levelBtn" id="cal">Set level</button></div>
+            </div>
+
+            <div class="page nav">
+              <div class="tile map">
+                <div class="fig"><canvas id="map"></canvas></div>
+                <div class="navInfo">
+                  <b id="navDist">No destination</b
+                  ><span id="navSub">Add one under Destinations, or pin where you are</span>
+                </div>
+              </div>
+              <div class="navBtns">
+                <button class="btn" id="pin">Pin here</button>
+                <button class="btn" id="openDests">Destinations</button>
+                <a class="btn" id="apple" target="_blank" rel="noopener">Apple Maps</a>
+                <a class="btn" id="google" target="_blank" rel="noopener">Google Maps</a>
+              </div>
+            </div>
+          </div>
+          <div class="dots" id="dots">
+            <button class="on">Drive</button><button>Trail</button><button>Nav</button>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <div id="gps"><i></i><span id="gpsT">Starting GPS</span></div>
+        <span id="wake"></span>
+        <span id="clock">--:--</span>
+        <button class="ico" id="themeBtn" aria-label="Cycle theme">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+          </svg>
+        </button>
+        <button class="ico" id="setBtn" aria-label="Settings">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+            <circle cx="16" cy="7" r="2" />
+            <circle cx="10" cy="17" r="2" />
+          </svg>
+        </button>
+      </footer>
+    </div>
+
+    <div class="overlay" id="start">
+      <div>
+        <h1>Dashboard</h1>
+        <p>
+          Mount the phone, then tap Start and allow location and motion access. The screen stays on
+          while this is open.
+        </p>
+        <button class="btn primary" id="go">Start</button>
+        <a href="?demo">Run the demo drive</a>
+      </div>
+    </div>
+
+    <div class="overlay" id="sheet" hidden>
+      <div class="sheetIn">
+        <header>
+          <h2>Settings</h2>
+          <button class="btn primary" id="close">Done</button>
+        </header>
+        <h3>Display</h3>
+        <div class="row">
+          <span>Units</span>
+          <div class="seg" data-k="units">
+            <button data-v="imp">mph, ft, mi</button><button data-v="met">km/h, m, km</button>
+          </div>
+        </div>
+        <div class="row">
+          <span>Theme</span>
+          <div class="seg" data-k="theme">
+            <button data-v="dark">Dark</button><button data-v="light">Light</button
+            ><button data-v="red">Night red</button>
+          </div>
+        </div>
+        <label class="row"
+          ><span>Mirror for a windshield HUD</span><input type="checkbox" id="mirror"
+        /></label>
+        <label class="row"
+          ><span>Map north-up (off = heading-up)</span><input type="checkbox" id="northUp"
+        /></label>
+        <h3>Speed</h3>
+        <label class="row"
+          ><span>Alert above (<span class="uSpd">mph</span>, 0 = off)</span
+          ><input type="number" id="alert" inputmode="numeric"
+        /></label>
+        <label class="row"
+          ><span>Beep when crossing the alert</span><input type="checkbox" id="beep"
+        /></label>
+        <label class="row"
+          ><span>Dial maximum (<span class="uSpd">mph</span>)</span
+          ><input type="number" id="gmax" inputmode="numeric"
+        /></label>
+        <h3>Trail</h3>
+        <label class="row"
+          ><span>Pitch warning (°)</span><input type="number" id="pitchWarn" inputmode="numeric"
+        /></label>
+        <label class="row"
+          ><span>Roll warning (°)</span><input type="number" id="rollWarn" inputmode="numeric"
+        /></label>
+        <div class="row">
+          <span
+            >Level the inclinometer<br /><small
+              >Park on flat ground with the phone in its mount</small
+            ></span
+          ><button class="btn" id="cal2">Set level</button>
+        </div>
+        <label class="row"
+          ><span>Reverse pitch direction</span><input type="checkbox" id="invPitch"
+        /></label>
+        <label class="row"
+          ><span>Reverse roll direction</span><input type="checkbox" id="invRoll"
+        /></label>
+        <h3 id="dests">Destinations</h3>
+        <div class="wpForm">
+          <input id="wpName" placeholder="Name" autocomplete="off" />
+          <input id="wpCoord" placeholder="48.7519, -122.4787 or a maps link" autocomplete="off" />
+          <button class="btn" id="wpAdd">Add</button>
+        </div>
+        <p class="err" id="wpErr"></p>
+        <ul id="wpList"></ul>
+        <h3>Trip</h3>
+        <div class="tripBtns">
+          <button class="btn" id="gpx">Export track (GPX)</button
+          ><button class="btn danger" id="reset">Reset trip</button>
+        </div>
+        <p class="note">
+          Speed, heading and altitude come from GPS; the dial ignores drift under about 1 mph. GPS
+          altitude is typically within 10–30 ft, so grade is a rough guide on short climbs.
+        </p>
+      </div>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

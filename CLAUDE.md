@@ -1,0 +1,60 @@
+# CLAUDE.md — Dashboard
+
+If this repo has an `AGENTS.md`, read it before substantive work — it complements this file.
+
+Project context for Claude Code sessions in this repo. A phone dashboard for
+Tim's Suzuki Jimny, whose speedometer reads km/h only: GPS speed in mph,
+altitude, an inclinometer, and a breadcrumb nav page. It is a plain static PWA
+(HTML, CSS and JS, no build step, no dependencies) served from GitHub Pages at
+https://timathomas.github.io/dashboard/ and run on an iPhone Duo — not an R
+analysis repo.
+
+**Lead:** Tim Thomas
+
+---
+
+## Code standards
+
+The R-pipeline *mechanics* in the shared library don't apply. The durable
+*values* do — match the surrounding style, keep the surface plain,
+double-check before shipping, and skip chatty `console.log` noise:
+
+- **`~/git/evictionresearch/library/CODE_PHILOSOPHY.md`** — the values: code voice,
+  double-check discipline, simplicity, the human+Claude collaboration contract.
+
+JS style follows `boondock_map/web`: no semicolons, single quotes, 2-space
+indent (`npx prettier --no-semi --single-quote --print-width 100 --arrow-parens avoid`).
+
+## Standing rules
+
+- **No build step and no dependencies.** The app must keep working as files
+  served as they are, offline after the first visit. A library is worth
+  adding only if it does work the app cannot do in a few lines.
+- **Bump `CACHE` in `web/sw.js` whenever the `SHELL` list changes**, so phones
+  drop the old copy.
+- **Every feature request goes into `VISION.md`'s backlog table**, logged when
+  it is asked, with the date. Mark rows shipped with date + evidence.
+- **What only a phone in the Jimny can answer is marked as such.** Inclinometer
+  signs, compass bias in the mount, and Split View behaviour on the iPhone Duo
+  can't be checked headless; say so rather than calling them verified.
+- **Keep the README's feature list current** in the same commit as the change.
+
+## Repo orientation
+
+- **`README.md`** — what it is, use on the phone, how it works, limits.
+- **`VISION.md`** — backlog of requests and their status.
+- **`web/`** — the app, served as the Pages root by `.github/workflows/deploy-pages.yml`.
+- **`.claude/skills/verify/`** — how to check a change by driving the real page.
+
+<!-- BEGIN factual-accuracy (synced from evictionresearch/library/standards/claude-md-factual-accuracy.md — edit there, then run library/scripts/sync_claude_md_standard.py) -->
+## Factual accuracy — non-negotiable
+
+Everything must be factually true. This overrides helpfulness, completeness, and the urge to sound finished.
+
+- **Never fabricate** — no invented numbers, citations, file paths, function names, API behaviors, or results. If you don't know, say so.
+- **Verify before asserting** — ground every factual claim in something checked this session (a file read, a command run, a source fetched). Don't assert from memory when the answer is checkable.
+- **Label thought exercises** — open any speculation or hypothetical with an explicit **[Thought exercise]** marker so it's never mistaken for fact.
+- **Mark confidence when it matters** — for consequential claims you couldn't fully verify, flag the uncertainty and how to confirm it. Distinguish *verified* (checked) from *inferred* (reasoned) from *assumed* (unchecked).
+- **Build only on solid ground** — analysis must rest on prior facts or analysis already established correct; flag unverified dependencies before building on them.
+- **Report outcomes honestly** — failures, skipped steps, and partial results get stated plainly with evidence. Never round a partial result up to "done."
+<!-- END factual-accuracy -->

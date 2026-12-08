@@ -1,0 +1,33 @@
+---
+name: verify
+description: Verify Dashboard changes by driving the real page — static server + headless Brave via puppeteer-core
+---
+
+# Verify — Dashboard
+
+There is no build, so the check is the page itself.
+
+1. `python3 -m http.server 5199 -d web` in the background. Use http, not
+   file:// — `app.js` is a module and won't load from a file URL. The service
+   worker registers only on https, so localhost runs never hit a stale cache.
+2. No Chrome on this Mac — **Brave** is the CDP browser (as in boondock_map).
+   `npm i puppeteer-core` in the scratchpad, then
+   `executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'`,
+   `headless: 'new'`.
+3. Fastest full run: open `http://localhost:5199/?demo`, click `#go`, wait a
+   second or two. The demo feeds a simulated drive through the same `onPos`
+   path real GPS uses and sweeps pitch and roll. Its data lives under the
+   `dashdemo.` storage prefix, never `dash.`.
+4. Real-sensor paths: stub before app code with `page.evaluateOnNewDocument`
+   (replace `navigator.geolocation.watchPosition` and keep the callback on
+   `window` to feed fixes). Tilt takes real events:
+   `window.dispatchEvent(new DeviceMotionEvent('devicemotion',
+   { accelerationIncludingGravity: { x, y, z } }))`.
+5. Check the three pages (swipe = set `#track.scrollLeft` to n × its width),
+   landscape 844×390 and portrait 390×844, and a half-width pane (~420×390)
+   for Split View. Themes: set `data-theme` on `<html>` to `light` or `red`.
+6. Watch `pageerror` and console errors — one script error blanks every tile.
+
+Only the phone in the Jimny can answer: inclinometer signs in the mount,
+compass bias, GPS altitude accuracy, and Split View on the iPhone Duo. Say so
+rather than calling them verified.

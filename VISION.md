@@ -1,0 +1,19 @@
+# Dashboard — backlog
+
+Every request is logged here when it is asked, with the date. Shipped rows
+carry the date and evidence.
+
+| # | Asked | Request | Status |
+|---|---|---|---|
+| 1 | 2026-12-08 | Speedometer in mph (the Jimny shows km/h only) | Shipped 2026-12-08 — dial in mph with km/h beneath; demo run, headless |
+| 2 | 2026-12-08 | Elevation | Shipped 2026-12-08 — altitude tile, trip elevation profile, climb/drop |
+| 3 | 2026-12-08 | Navigation | Shipped 2026-12-08 — breadcrumb nav page, destinations, pins, hand-off to Apple Maps / Google Maps |
+| 4 | 2026-12-08 | Editable here, changes pushed from Claude | Open — repo `timathomas/dashboard` to be created |
+| 5 | 2026-12-08 | Apple Maps navigation inside the app | Not possible in a web app; hand-off link shipped (row 3) |
+| 6 | 2026-12-08 | A speedometer visible while driving on a map | Open — options: Split View beside Apple Maps (row 7); Google Maps' own speedometer setting; a GPS HUD |
+| 7 | 2026-12-08 | Split screen with Apple Maps on the iPhone Duo | Documented in README — landscape only, 50/50; not yet tried on the phone |
+| 8 | 2026-12-08 | Split in portrait, top to bottom | Not offered by iOS for two apps (only video Picture in Picture) |
+| 9 | 2026-12-08 | Compact layout for the half-screen Split View pane (proposed by Claude) | Open |
+| 10 | 2026-12-08 | Floating speed over Apple Maps via Picture in Picture (proposed by Claude) | Open — experimental; iOS likely pauses GPS for a backgrounded page |
+| 11 | 2026-12-08 | Rename from Jimny Dash to Dashboard | Shipped 2026-12-08 |
+| 12 | 2026-12-08 | Match the layout and conventions of the timathomas repos | Shipped 2026-12-08 — `web/` + Pages workflow, CLAUDE.md, verify skill, GPL-3.0, boondock_map JS style |

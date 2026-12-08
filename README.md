@@ -1,1 +1,90 @@
-# dashboard
+# Dashboard
+
+A phone dashboard for the Jimny, whose speedometer reads km/h only. It shows
+GPS speed in mph, altitude, an inclinometer, and a breadcrumb nav page, and runs
+as a home-screen web app on the iPhone Duo at
+<https://timathomas.github.io/dashboard/>. Add `?demo` to the address for a
+simulated drive.
+
+It is plain HTML, CSS and JS with no build step and no dependencies, and it
+works with no signal after the first visit.
+
+## Features
+
+- **Speed dial:** mph, with km/h underneath to check against the Jimny's own
+  speedo. Tap the dial to swap them. A red tick marks the speed alert, with an
+  optional beep.
+- **Drive page:** altitude with its accuracy, heading (GPS course when moving,
+  compass when stopped), the trip's elevation profile, trip distance, moving
+  time, average speed, and grade.
+- **Trail page:** pitch and roll with warning angles, climb and drop totals,
+  and grade.
+- **Nav page:** a breadcrumb trail (heading-up or north-up), pinned spots, the
+  straight-line distance and bearing to a destination, and one tap to hand the
+  destination to Apple Maps or Google Maps for turn-by-turn.
+- **Themes:** dark, light, and red for night. A mirrored mode for a windshield
+  reflection.
+- **GPX export** of the trip's track.
+
+## Use on the phone
+
+1. Open the address in Safari, then Share > **Add to Home Screen**.
+2. Launch it from the icon, tap **Start**, and allow Location and Motion &
+   Orientation.
+3. Settings > Privacy & Security > Location Services > Safari Websites: **While
+   Using**, with **Precise** on.
+4. Park on level ground with the phone in its mount and tap **Set level** on
+   the Trail page. If an angle reads backwards, flip **Reverse pitch** or
+   **Reverse roll** in Settings.
+5. If the screen still sleeps, set Auto-Lock to Never while driving.
+
+**With Apple Maps (Split View):** unfold the Duo and turn it to landscape. Open
+Apple Maps, swipe up, pause, and drag it to one edge, then tap Dashboard for the
+other half. Tap the divider to lock the pair. The split is fixed at 50/50, and
+iOS offers it only in landscape on the inner screen. Whether a home-screen web
+app can take a side is not yet checked; Safari can.
+
+## How it works
+
+Speed, heading and altitude come from `navigator.geolocation`. Speeds under
+about 1 mph read as 0, since GPS drifts while parked. Climb and drop count only
+in 3 m steps so altitude jitter doesn't add up. Pitch and roll come from the
+accelerometer's gravity vector, rotated into the screen's frame. Settings, the
+trip and destinations are kept in the phone's local storage.
+
+## Files
+
+- `web/index.html` is the page; `web/app.css` holds the styles and the three
+  themes; `web/app.js` holds everything else, in labelled sections.
+- `web/sw.js` caches the app for offline use. Bump `CACHE` there when the
+  file list changes.
+- `web/manifest.webmanifest` and `web/icons/` make it installable. The icons
+  are drawn from `web/icons/icon.svg`.
+- `.github/workflows/deploy-pages.yml` publishes `web/` to GitHub Pages on
+  every push to `main`.
+
+To run it on the Mac: `python3 -m http.server 5199 -d web`, then open
+<http://localhost:5199/?demo>. The sensors need HTTPS on the phone, so real
+GPS only works from the Pages address.
+
+## Limits
+
+- iOS gives web apps no barometer, so altitude is GPS-only, typically within
+  10 to 30 ft. Grade on a short climb is a rough guide.
+- No voice turn-by-turn. The Nav page is a straight-line bearing and a
+  breadcrumb trail with no map tiles, so it works with no signal.
+- Location updates only while the app is on screen.
+- Not yet checked on the phone in the Jimny: the inclinometer's signs, and
+  compass bias in the mount.
+
+## Disclaimer — use at your own risk
+
+Dashboard is a convenience display, not a certified speedometer or safety
+system. GPS speed lags and drops out under trees, in canyons and in tunnels.
+Keep eyes on the road, and treat the vehicle's own instruments and your own
+judgment as authoritative. The app is provided **as is, without warranty of any
+kind**, as set out in sections 15 and 16 of the GPL.
+
+## License
+
+GNU General Public License v3.0 (GPL-3.0-or-later). See [LICENSE](LICENSE).
