@@ -8,7 +8,7 @@ carry the date and evidence.
 | 1 | 2026-12-08 | Speedometer in mph (the Jimny shows km/h only) | Shipped 2026-12-08 — dial in mph with km/h beneath; demo run, headless |
 | 2 | 2026-12-08 | Elevation | Shipped 2026-12-08 — altitude tile, trip elevation profile, climb/drop |
 | 3 | 2026-12-08 | Navigation | Shipped 2026-12-08 — breadcrumb nav page, destinations, pins, hand-off to Apple Maps / Google Maps |
-| 4 | 2026-12-08 | Editable here, changes pushed from Claude | Open — repo `timathomas/dashboard` to be created |
+| 4 | 2026-12-08 | Editable here, changes pushed from Claude | Shipped 2026-12-08 — repo `timathomas/dashboard` created, Claude app given access, first push 97b3c4c |
 | 5 | 2026-12-08 | Apple Maps navigation inside the app | Not possible in a web app; hand-off link shipped (row 3) |
 | 6 | 2026-12-08 | A speedometer visible while driving on a map | Open — options: Split View beside Apple Maps (row 7); Google Maps' own speedometer setting; a GPS HUD |
 | 7 | 2026-12-08 | Split screen with Apple Maps on the iPhone Duo | Documented in README — landscape only, 50/50; not yet tried on the phone |
