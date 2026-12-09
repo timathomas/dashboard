@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- CiDR palette: dark navy ground, blue navy track, cool blue arc, red needle -->
-  <rect width="512" height="512" rx="100" fill="#19222C"/>
-  <path d="M136 412 A174 174 0 1 1 376 412" fill="none" stroke="#223754" stroke-width="44" stroke-linecap="round"/>
-  <path d="M136 412 A174 174 0 0 1 420 166" fill="none" stroke="#e8eef4" stroke-width="44" stroke-linecap="round"/>
-  <line x1="256" y1="290" x2="368" y2="196" stroke="#F9322B" stroke-width="20" stroke-linecap="round"/>
-  <circle cx="256" cy="290" r="26" fill="#F9322B"/>
+  <!-- Minimal gauge in the CiDR palette: navy ground, one cool-blue arc, a red dot for the reading -->
+  <rect width="512" height="512" fill="#19222C"/>
+  <path d="M133.1 366.0 A150 150 0 1 1 378.9 366.0" fill="none" stroke="#e8eef4" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="352.4" cy="165.1" r="36" fill="#F9322B"/>
 </svg>
