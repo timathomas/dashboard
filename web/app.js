@@ -321,6 +321,7 @@ document.addEventListener('visibilitychange', () => {
 function start() {
   $('#start').hidden = true
   started = true
+  if (!DEMO) setTimeout(() => fuel.warm(), 8000)
   ;[window.DeviceOrientationEvent, window.DeviceMotionEvent].forEach(E => {
     // iOS asks for motion access only from a tap, which is why Start exists.
     if (E && typeof E.requestPermission === 'function') E.requestPermission().catch(() => {})
@@ -1111,7 +1112,13 @@ $('#gpx').onclick = () => {
   a.remove()
 }
 
-fuel = initFuel({ LS, S, U, openSheet: () => ($('#sheet').hidden = false) })
+fuel = initFuel({
+  LS,
+  S,
+  U,
+  openSheet: () => ($('#sheet').hidden = false),
+  dbName: PFX + 'fuelpix',
+})
 applyS()
 const cam = initDashcam({ S, saveS, live, U, goPage })
 if (DEMO) {

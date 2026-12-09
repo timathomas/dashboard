@@ -812,6 +812,23 @@ input[type='checkbox'] {
 .fuel .btn {
   grid-column: span 4;
 }
+.fPix {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0;
+  flex-basis: 100%;
+}
+.fPix img {
+  flex: 1;
+  min-width: 0;
+  max-height: 46vh;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #000;
+}
+#fList li {
+  flex-wrap: wrap;
+}
 #fList {
   list-style: none;
   padding: 0;

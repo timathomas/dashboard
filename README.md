@@ -40,6 +40,10 @@ works with no signal after the first visit.
   from GPS only and corrected by the fill-ups logged so far. Also the miles
   the app tracked this tank, the average time from a stop to 20 mph, the share
   of brisk starts, and average moving speed.
+- **Fill-up photos:** photograph the odometer and the pump from Settings ›
+  Fuel. The odometer (km) is read from its photo on the phone and filled in to
+  check; the pump photo is shown for typing the amount from. Both photos are
+  kept with the fill-up.
 - **Dashcam (Cam page):** records the road from the back camera in one-minute
   clips and keeps the last 30 (about 30 minutes, ~340 MB). **Jolt save**, on by
   default with a button to turn it off, locks the clip before, during and after
@@ -82,6 +86,9 @@ trip and destinations are kept in the phone's local storage.
   dashcam, which is `web/dashcam.js`.
 - `web/fuel.js` is the fill-up log and the fuel model; its header says how the
   estimate is built and which of its numbers are assumed.
+- `web/fuelpix.js` takes, reads and stores the fill-up photos, using the
+  vendored Tesseract.js in `web/vendor/tesseract/` (the one dependency; see
+  the README there).
 - `web/sw.js` caches the app for offline use. Bump `CACHE` there when the
   file list changes.
 - `web/manifest.webmanifest` and `web/icons/` make it installable. The icons
@@ -94,6 +101,13 @@ To run it on the Mac: `python3 -m http.server 5199 -d web`, then open
 GPS only works from the Pages address.
 
 ## Limits
+
+- **Pump digits are not read from the photo.** The reader got segmented LCD
+  digits wrong on all three made-up test images, so the amount is typed. The
+  odometer reading was right on two made-up images of drum digits and has not
+  been tried on the Jimny's real odometer.
+- **The photo reader needs one visit with signal.** It is about 7 MB, fetched
+  a few seconds after Start and kept for offline use from then on.
 
 - **The mpg estimate is a guess until tanks are logged.** The model's starting
   values (weight, drag, engine efficiency, idle use) are assumed, not measured.

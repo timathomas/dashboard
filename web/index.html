@@ -365,6 +365,13 @@
         <p class="err" id="wpErr"></p>
         <ul id="wpList"></ul>
         <h3 id="fuelH">Fuel</h3>
+        <div class="tripBtns">
+          <button class="btn" id="fShotO">Photo of odometer</button>
+          <button class="btn" id="fShotP">Photo of pump</button>
+        </div>
+        <p class="note" id="fShotS"></p>
+        <div class="fPix" id="fPix"></div>
+        <input type="file" accept="image/*" capture="environment" id="fCam" hidden />
         <div class="wpForm">
           <input id="fOdo" type="number" inputmode="decimal" placeholder="Odometer (km)" />
           <input id="fAmt" type="number" inputmode="decimal" placeholder="Gallons" />
@@ -381,7 +388,8 @@
           Enter the Jimny's odometer in km as it reads, and the <span id="fAmtL">gallons</span> on
           the pump. Measured economy is full tank to full tank. The estimate is a model of speed,
           acceleration and climb from GPS, corrected by your fill-ups; it is a rough guess until a
-          few tanks are logged. Gear changes can't be seen from the phone.
+          few tanks are logged. Gear changes can't be seen from the phone. The odometer photo
+          is read on the phone; the pump photo is for typing from. Both are kept with the fill-up.
         </p>
         <h3>Dashcam</h3>
         <div class="row">

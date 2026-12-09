@@ -18,6 +18,8 @@
  * sums for its tank so a finer fit can be made later.
  */
 
+import { initFuelPix } from './fuelpix.js'
+
 const $ = s => document.querySelector(s)
 const GAL = 3.785411784,
   MI = 1.609344
@@ -61,7 +63,9 @@ const addSeg = (a, b) => {
   return a
 }
 
-export function initFuel({ LS, S, U, openSheet }) {
+export function initFuel({ LS, S, U, openSheet, dbName }) {
+  const pix = initFuelPix({ dbName }),
+    shots = {} // photos waiting for the fill-up being entered: odo, pump
   const F = Object.assign({ fills: [], seg: newSeg() }, LS.get('fuel', {}))
   F.seg = Object.assign(newSeg(), F.seg)
   const save = () => LS.set('fuel', F)
@@ -245,6 +249,7 @@ export function initFuel({ LS, S, U, openSheet }) {
             if (nx) nx.seg = addSeg(Object.assign(newSeg(), nx.seg), f.seg || {})
             else F.seg = addSeg(F.seg, f.seg || {})
             F.fills.splice(i, 1)
+            if (f.pix) pix.del(f.t)
             save()
             dirty = true
             renderList()
@@ -258,6 +263,21 @@ export function initFuel({ LS, S, U, openSheet }) {
           }
         }
         li.append(d, del)
+        if (f.pix) {
+          const show = document.createElement('button')
+          show.className = 'btn'
+          show.textContent = 'Photos'
+          show.onclick = async () => {
+            const old = li.querySelector('.fPix')
+            if (old) return old.remove()
+            const p = (await pix.get(f.t)) || {},
+              box = document.createElement('div')
+            box.className = 'fPix'
+            showPix(box, p)
+            li.append(box)
+          }
+          li.insertBefore(show, del)
+        }
         ul.append(li)
       })
     const s = F.seg,
@@ -271,6 +291,45 @@ export function initFuel({ LS, S, U, openSheet }) {
       : ''
   }
 
+  function showPix(box, p) {
+    box.textContent = ''
+    ;['odo', 'pump'].forEach(k => {
+      if (!p[k]) return
+      const im = document.createElement('img')
+      im.src = URL.createObjectURL(p[k])
+      im.alt = k === 'odo' ? 'Odometer photo' : 'Pump photo'
+      im.onload = () => URL.revokeObjectURL(im.src)
+      box.append(im)
+    })
+  }
+  $('#fShotO').onclick = async () => {
+    const b = await pix.shoot(),
+      st = $('#fShotS')
+    if (!b) return
+    shots.odo = b
+    showPix($('#fPix'), shots)
+    st.textContent = 'Reading the odometer…'
+    try {
+      const lastF = F.fills[F.fills.length - 1],
+        km = await pix.readOdo(b, lastF && lastF.odo)
+      if (shots.odo !== b) return
+      if (km) $('#fOdo').value = km
+      st.textContent = km
+        ? `Read ${km.toLocaleString()} km. Check it against the photo.`
+        : 'Could not read the odometer. Type it from the photo.'
+    } catch (e) {
+      st.textContent = 'The reader could not load. Type the odometer from the photo.'
+    }
+  }
+  $('#fShotP').onclick = async () => {
+    const b = await pix.shoot()
+    if (!b) return
+    shots.pump = b
+    showPix($('#fPix'), shots)
+    $('#fShotS').textContent =
+      `Type the ${S.units === 'imp' ? 'gallons' : 'litres'} from the photo. Pump digits are not read automatically yet.`
+    $('#fAmt').focus()
+  }
   $('#fAdd').onclick = () => {
     const odo = parseFloat($('#fOdo').value),
       amt = parseFloat($('#fAmt').value),
@@ -285,8 +344,16 @@ export function initFuel({ LS, S, U, openSheet }) {
       return
     }
     err.textContent = ''
+    const t = Date.now(),
+      hasPix = !!(shots.odo || shots.pump)
+    if (hasPix) pix.save(t, { odo: shots.odo, pump: shots.pump })
+    delete shots.odo
+    delete shots.pump
+    $('#fPix').textContent = ''
+    $('#fShotS').textContent = ''
     F.fills.push({
-      t: Date.now(),
+      t,
+      pix: hasPix,
       odo,
       L: S.units === 'imp' ? amt * GAL : amt,
       full: $('#fFull').checked,
@@ -312,5 +379,6 @@ export function initFuel({ LS, S, U, openSheet }) {
     render,
     renderList,
     touch: () => (dirty = true),
+    warm: pix.warm,
   }
 }
