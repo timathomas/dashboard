@@ -219,6 +219,7 @@ main {
   stroke-linecap: round;
 }
 #gfx .gBloom {
+  fill: var(--line);
   fill: color-mix(in srgb, var(--arc) 20%, transparent);
   transform-origin: 150px 134px;
   transition: transform 0.25s linear;
@@ -237,6 +238,7 @@ main {
   stroke: var(--bad);
 }
 .over #gfx .gBloom {
+  fill: var(--line);
   fill: color-mix(in srgb, var(--bad) 26%, transparent);
 }
 /* speedometer only: the pages are hidden and the dial takes the whole screen */
@@ -314,6 +316,7 @@ main {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
+  font-size: 30px;
   font-size: min(46cqh, 24cqw);
   margin-top: auto;
   white-space: nowrap;
@@ -351,6 +354,7 @@ main {
   grid-column: span 4;
 }
 .drive .sm .v {
+  font-size: 24px;
   font-size: min(52cqh, 30cqw);
 }
 .hdg .v {
@@ -388,11 +392,15 @@ main {
 .fig > svg,
 .fig > canvas {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
 }
 #prof .area {
+  fill: var(--line);
   fill: color-mix(in srgb, var(--arc) 22%, transparent);
   stroke: var(--arc);
   stroke-width: 2;
@@ -422,6 +430,7 @@ main {
   width: 100%;
 }
 .inc .v {
+  font-size: 26px;
   font-size: min(30cqh, 22cqw);
   display: flex;
   align-items: baseline;
@@ -451,6 +460,7 @@ main {
   fill: var(--bad);
 }
 .trail .sm .v {
+  font-size: 24px;
   font-size: min(52cqh, 30cqw);
 }
 .btn {
@@ -470,6 +480,7 @@ main {
   color: var(--on);
 }
 .btn.danger {
+  background: var(--line);
   background: color-mix(in srgb, var(--bad) 22%, transparent);
   color: var(--bad);
 }
@@ -491,6 +502,8 @@ a.btn {
 }
 .levelBtn {
   margin-top: auto;
+  padding: 8px 2px;
+  font-size: 14px;
 }
 .nav {
   grid-template-columns: minmax(0, 1fr);
@@ -509,11 +522,13 @@ a.btn {
   max-width: calc(100% - 16px);
   padding: 4px 8px 6px;
   border-radius: 10px;
+  background: var(--panel);
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   pointer-events: none;
 }
 .navInfo b {
   display: block;
+  font-size: 26px;
   font-size: clamp(22px, 7cqh, 34px);
   letter-spacing: -0.02em;
 }
@@ -594,7 +609,10 @@ footer {
 }
 .overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: var(--bg);
   z-index: 5;
   overflow-y: auto;
@@ -603,9 +621,12 @@ footer {
     env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
 }
 #start {
-  display: grid;
-  place-items: center;
+  display: flex;
   text-align: center;
+}
+#start > div {
+  margin: auto;
+  padding: 16px 0;
 }
 #start h1 {
   font-size: 44px;
@@ -627,26 +648,61 @@ footer {
   color: var(--dim);
 }
 #start .a2hs {
-  margin: 26px auto 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  text-align: left;
+  max-width: 30em;
+  margin: 22px auto 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+#start .a2hs[hidden] {
+  display: none;
+}
+#start .appIco {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+}
+.appIco rect {
+  fill: #19222c;
+}
+.appIco path {
+  fill: none;
+  stroke: #e8eef4;
+  stroke-width: 26;
+  stroke-linecap: round;
+}
+.appIco circle {
+  fill: #f9322b;
+}
+#start .a2hs b,
+#start .a2hs span,
+#start .a2hs label {
+  display: block;
+}
+#start .a2hs span {
+  color: var(--dim);
+  font-size: 15px;
+  margin: 2px 0 10px;
+}
+#start .a2hs label {
+  margin-top: 12px;
   font-size: 15px;
 }
-#start .a2hs b {
-  color: var(--ink);
+#start .a2hs input {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+  margin-right: 6px;
 }
-#start .a2hs svg {
-  width: 18px;
-  height: 18px;
-  vertical-align: -3px;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+#start .a2hs .btn {
+  font-size: 16px;
+  padding: 8px 14px;
 }
-#guide {
-  z-index: 6;
-}
-/* short landscape screens: tighten so the reminder and its box stay on screen */
+/* short landscape screens */
 @media (max-height: 430px) {
   #start h1 {
     font-size: 30px;
@@ -662,16 +718,137 @@ footer {
     margin-top: 10px;
   }
 }
-#start .a2hs label {
-  display: block;
-  margin-top: 12px;
-  color: var(--ink);
+#guide {
+  z-index: 6;
 }
-#start .a2hs input {
-  width: 20px;
-  height: 20px;
-  vertical-align: -4px;
-  margin-right: 6px;
+#howto {
+  z-index: 7;
+}
+.sheetIn header .btn {
+  flex-shrink: 0;
+}
+.guide {
+  font-size: 17px;
+}
+.sheetIn.guide h2 {
+  font-size: 24px;
+}
+.guide p,
+.guide li {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+.guide ol,
+.guide ul {
+  padding-left: 1.3em;
+  margin: 0 0 10px;
+}
+.sheetIn.guide h3 {
+  font-size: 19px;
+  color: var(--ink);
+  margin: 28px 0 8px;
+}
+.guide figure {
+  margin: 12px 0 18px;
+}
+.guide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.guide figcaption {
+  margin-top: 8px;
+  line-height: 1.45;
+}
+.guide li .btn {
+  display: block;
+  margin-top: 8px;
+}
+/* the Add to Home Screen steps: a picture and a numbered sentence each */
+.guide .steps {
+  list-style: none;
+  counter-reset: st;
+  padding: 0;
+}
+.guide .steps li {
+  counter-increment: st;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.steps li > div::before {
+  content: counter(st) '. ';
+  font-weight: 700;
+  color: var(--acc);
+}
+.steps svg {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto 10px;
+}
+.steps .bar {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.steps .pill,
+.steps .ghost {
+  fill: var(--line);
+}
+.steps .mini {
+  fill: #19222c;
+  stroke: var(--line);
+}
+.steps .ic,
+.steps .icArc {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.steps .icArc {
+  stroke: #e8eef4;
+  stroke-width: 2.6;
+}
+.steps .icDot {
+  fill: #f9322b;
+}
+.steps .dot,
+.steps .knob {
+  fill: var(--ink);
+}
+.steps .tog {
+  fill: var(--ok);
+}
+.steps .sep {
+  stroke: var(--line);
+}
+.steps .hot *,
+.steps .hotrow {
+  fill: none;
+  stroke: var(--acc);
+  stroke-width: 3;
+}
+.steps .t {
+  fill: var(--ink);
+  font-size: 12px;
+  text-anchor: middle;
+}
+.steps .t.l {
+  text-anchor: start;
+}
+.steps .t.strong {
+  font-weight: 700;
+}
+.steps .or {
+  fill: var(--dim);
+  font-size: 11px;
+  text-anchor: middle;
 }
 #orderList {
   list-style: none;
@@ -689,17 +866,11 @@ footer {
   flex: 1;
 }
 #orderList .btn {
-  min-width: 48px;
+  font-size: 14px;
+  padding: 8px 10px;
 }
 #orderList .btn:disabled {
   opacity: 0.3;
-}
-.sheetIn header .btn {
-  flex-shrink: 0;
-}
-.guide p {
-  margin: 0 0 10px;
-  line-height: 1.45;
 }
 .sheetIn {
   max-width: 640px;
@@ -879,9 +1050,11 @@ input[type='checkbox'] {
   grid-column: span 2;
 }
 .fuel .tile:not(.sm) .v {
+  font-size: 34px;
   font-size: min(44cqh, 22cqw);
 }
 .fuel .sm .v {
+  font-size: 24px;
   font-size: min(50cqh, 28cqw);
 }
 .fuel .btn {
@@ -935,7 +1108,10 @@ input[type='checkbox'] {
 }
 .camView video {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;

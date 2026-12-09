@@ -59,6 +59,7 @@ const DEF = {
   solo: false,
   order: ['drive', 'trail', 'nav', 'cam', 'fuel'],
   noA2hs: false,
+  odoU: 'km',
   alertMs: 29.06,
   beep: false,
   gmaxImp: 80,
@@ -333,9 +334,9 @@ async function wake() {
       wl = await navigator.wakeLock.request('screen')
       $('#wake').textContent = 'Screen on'
       wl.addEventListener('release', () => ($('#wake').textContent = ''))
-    } else $('#wake').textContent = 'Auto-Lock: Never'
+    } else $('#wake').textContent = 'Screen may sleep'
   } catch (e) {
-    $('#wake').textContent = 'Auto-Lock: Never'
+    $('#wake').textContent = 'Screen may sleep'
   }
 }
 document.addEventListener('visibilitychange', () => {
@@ -963,13 +964,13 @@ function applyOrder() {
     sp.textContent = `${i + 1}. ${PAGES[n]}`
     li.append(sp)
     ;[
-      ['Up', -1],
-      ['Down', 1],
+      ['▲ Move up', -1],
+      ['▼ Move down', 1],
     ].forEach(([t, d]) => {
       const b = document.createElement('button')
       b.className = 'btn'
       b.textContent = t
-      b.setAttribute('aria-label', `Move ${PAGES[n]} ${t.toLowerCase()}`)
+      b.setAttribute('aria-label', `Move ${PAGES[n]} ${d < 0 ? 'earlier' : 'later'}`)
       b.disabled = i + d < 0 || i + d >= S.order.length
       b.onclick = () => {
         S.order.splice(i + d, 0, S.order.splice(i, 1)[0])
@@ -1091,6 +1092,16 @@ $('#guideBtn').onclick = () => {
 $('#guideX').onclick = () => {
   $('#guide').hidden = true
 }
+;['#howBtn', '#howBtn2', '#howBtn3'].forEach(
+  b =>
+    ($(b).onclick = () => {
+      $('#howto').hidden = false
+      $('#howto').scrollTop = 0
+    }),
+)
+$('#howX').onclick = () => {
+  $('#howto').hidden = true
+}
 // The home-screen reminder shows on every launch until its box is ticked.
 $('#a2hs').hidden = S.noA2hs
 $('#a2hsOff').onchange = e => {
@@ -1101,7 +1112,7 @@ $('#a2hsOff').onchange = e => {
 async function offlineNote() {
   const note = $('#offNote')
   if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) {
-    note.textContent = 'Not saved for use without signal yet. Open it once more with signal.'
+    note.textContent = 'Not saved on this phone yet. Open Dashboard once more while you have signal.'
     return
   }
   const has = async list =>
@@ -1110,11 +1121,11 @@ async function offlineNote() {
     ocr = await has(['vendor/tesseract/worker.min.js', 'vendor/tesseract/eng.traineddata.gz'])
   note.textContent =
     (app
-      ? 'Saved on this phone: it runs with no signal.'
-      : 'Not fully saved for use without signal yet. Open it once more with signal.') +
+      ? 'Dashboard is saved on this phone and runs with no signal.'
+      : 'Not fully saved on this phone yet. Open Dashboard once more while you have signal.') +
     (ocr
-      ? ' The odometer photo reader is saved too.'
-      : ' The odometer photo reader is not saved yet; it downloads a few seconds after Start.')
+      ? ' The part that reads odometer photos is saved too.'
+      : ' The part that reads odometer photos is not saved yet. It downloads a few seconds after you tap Start, when you have signal.')
 }
 $('#cal').onclick = calibrate
 $('#cal2').onclick = calibrate
@@ -1186,7 +1197,7 @@ function renderWps() {
 $('#wpAdd').onclick = () => {
   const c = parseCoord($('#wpCoord').value)
   if (!c) {
-    $('#wpErr').textContent = 'Could not find a latitude, longitude pair in that.'
+    $('#wpErr').textContent = 'Could not find a place in that. Paste coordinates such as 48.7519, -122.4787, or a link from a maps app.'
     return
   }
   $('#wpErr').textContent = ''
@@ -1247,7 +1258,7 @@ $('#reset').onclick = e => {
 }
 $('#gpx').onclick = () => {
   if (T.track.length < 2) {
-    flash('#gpx', 'No track yet')
+    flash('#gpx', 'Nothing recorded yet')
     return
   }
   const pts = T.track
@@ -1280,7 +1291,7 @@ const cam = initDashcam({ S, saveS, live, U, goPage: () => goTo('cam') })
 if (DEMO) {
   $('#start h1').textContent = 'Dashboard demo'
   $('#start p').textContent =
-    'Simulated drive with fake GPS and motion. Remove ?demo from the address for the real thing.'
+    'A pretend drive, so you can look around without moving. Nothing here is real. Remove ?demo from the address to use it properly.'
 }
 // Not on plain localhost, so a dev run never serves a stale copy; ?sw turns it on there to test.
 if (

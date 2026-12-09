@@ -14,7 +14,7 @@
  * Bump CACHE on any change to the SHELL list.
  */
 
-const CACHE = 'dashboard-shell-v8'
+const CACHE = 'dashboard-shell-v9'
 
 const SHELL = [
   './',
@@ -29,6 +29,13 @@ const SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './guide/speedo.png',
+  './guide/drive.png',
+  './guide/trail.png',
+  './guide/nav.png',
+  './guide/cam.png',
+  './guide/fuel.png',
+  './guide/order.png',
 ]
 
 self.addEventListener('install', (e) => {

@@ -1,7 +1,8 @@
 /**
  * Fuel log and economy estimate.
  *
- * Measured economy comes from fill-ups: the Jimny's odometer (km) and the fuel
+ * Measured economy comes from fill-ups: the car's odometer (stored in km, entered
+ * in km or miles as the odometer reads) and the fuel
  * added, full tank to full tank. That is exact whether or not the app was open.
  *
  * The estimate is a road-load model fed by GPS only (speed and altitude, never
@@ -177,6 +178,9 @@ export function initFuel({ LS, S, U, openSheet, dbName }) {
         ? (km / MI / (L / GAL)).toFixed(1)
         : ((100 * L) / km).toFixed(1)
   const econL = () => (S.units === 'imp' ? 'mpg' : 'L/100 km')
+  // The odometer is typed and shown in its own unit and stored in km.
+  const oK = () => (S.odoU === 'mi' ? MI : 1),
+    oShow = km => (Math.round((km / oK()) * 10) / 10).toLocaleString() + ' ' + S.odoU
 
   function render() {
     if (!dirty) return
@@ -192,15 +196,15 @@ export function initFuel({ LS, S, U, openSheet, dbName }) {
     $('#fAvgS').textContent = tk.length
       ? `${tk.length} tank${tk.length > 1 ? 's' : ''}, last ${econ(lastT.km, lastT.L)}`
       : F.fills.length
-        ? 'One more full fill-up to start'
-        : 'Log two full fill-ups to start'
+        ? 'Add one more full fill-up'
+        : 'Needs two full fill-ups'
     const far = s.dist >= 1500
     $('#fEst').textContent = far ? econ(s.dist / 1000, k * modelL(s)) : '—'
     $('#fEstS').textContent = !far
-      ? 'Needs a mile of driving'
+      ? 'Drive a mile or so first'
       : n
-        ? `Model corrected by ${n} tank${n > 1 ? 's' : ''}`
-        : 'Rough guess until a tank is logged'
+        ? `Corrected using ${n} tank${n > 1 ? 's' : ''}`
+        : 'A rough guess until you log a tank'
     document.querySelectorAll('.uEcon').forEach(e => (e.textContent = econL()))
     const td = s.dist * u.dist
     $('#fDist').textContent = td < 100 ? td.toFixed(1) : Math.round(td)
@@ -212,7 +216,7 @@ export function initFuel({ LS, S, U, openSheet, dbName }) {
   }
 
   function renderList() {
-    $('#fAmtL').textContent = S.units === 'imp' ? 'gallons' : 'litres'
+    $('#fOdo').placeholder = `Odometer (${S.odoU})`
     $('#fAmt').placeholder = S.units === 'imp' ? 'Gallons' : 'Litres'
     const ul = $('#fList'),
       tk = tanks()
@@ -232,12 +236,12 @@ export function initFuel({ LS, S, U, openSheet, dbName }) {
           b = document.createElement('small'),
           t = tk.find(x => x.i === i),
           amt = S.units === 'imp' ? (f.L / GAL).toFixed(2) + ' gal' : f.L.toFixed(1) + ' L'
-        a.textContent = `${new Date(f.t).toLocaleDateString()}  ·  ${f.odo.toLocaleString()} km  ·  ${amt}`
+        a.textContent = `${new Date(f.t).toLocaleDateString()}  ·  ${oShow(f.odo)}  ·  ${amt}`
         b.textContent = t
-          ? `${econ(t.km, t.L)} ${econL()} over ${Math.round(t.km / (S.units === 'imp' ? MI : 1))} ${S.units === 'imp' ? 'mi' : 'km'}, app tracked ${Math.round(Math.min(100, t.seg.dist / 10 / t.km))}%`
+          ? `${econ(t.km, t.L)} ${econL()} over ${Math.round(t.km / (S.units === 'imp' ? MI : 1))} ${S.units === 'imp' ? 'mi' : 'km'}, Dashboard was open for ${Math.round(Math.min(100, t.seg.dist / 10 / t.km))}% of it`
           : f.full
-            ? 'Starting point'
-            : 'Partial fill, counted in the next full tank'
+            ? 'First fill-up: the starting point'
+            : 'Not filled to the top: counted with the next full tank'
         d.append(a, b)
         const del = document.createElement('button')
         del.className = 'btn danger'
@@ -311,14 +315,14 @@ export function initFuel({ LS, S, U, openSheet, dbName }) {
     st.textContent = 'Reading the odometer…'
     try {
       const lastF = F.fills[F.fills.length - 1],
-        km = await pix.readOdo(b, lastF && lastF.odo)
+        n = await pix.readOdo(b, lastF && lastF.odo / oK())
       if (shots.odo !== b) return
-      if (km) $('#fOdo').value = km
-      st.textContent = km
-        ? `Read ${km.toLocaleString()} km. Check it against the photo.`
-        : 'Could not read the odometer. Type it from the photo.'
+      if (n) $('#fOdo').value = n
+      st.textContent = n
+        ? `Read ${n.toLocaleString()} ${S.odoU}. Check it against the photo.`
+        : 'Could not read the odometer. Please type the number from the photo.'
     } catch (e) {
-      st.textContent = 'The reader could not load. Type the odometer from the photo.'
+      st.textContent = 'The photo reader is not available. Please type the number from the photo.'
     }
   }
   $('#fShotP').onclick = async () => {
@@ -327,20 +331,20 @@ export function initFuel({ LS, S, U, openSheet, dbName }) {
     shots.pump = b
     showPix($('#fPix'), shots)
     $('#fShotS').textContent =
-      `Type the ${S.units === 'imp' ? 'gallons' : 'litres'} from the photo. Pump digits are not read automatically yet.`
+      `Please type the ${S.units === 'imp' ? 'gallons' : 'liters'} shown in the photo. Pump numbers cannot be read automatically yet.`
     $('#fAmt').focus()
   }
   $('#fAdd').onclick = () => {
-    const odo = parseFloat($('#fOdo').value),
+    const odo = parseFloat($('#fOdo').value) * oK(),
       amt = parseFloat($('#fAmt').value),
       lastF = F.fills[F.fills.length - 1],
       err = $('#fErr')
     if (!(odo > 0) || !(amt > 0)) {
-      err.textContent = 'Enter the odometer reading and the fuel added.'
+      err.textContent = 'Please enter the odometer reading and the amount of fuel.'
       return
     }
     if (lastF && odo <= lastF.odo) {
-      err.textContent = `The odometer must be past the last fill-up (${lastF.odo.toLocaleString()} km).`
+      err.textContent = `The odometer reading must be higher than at the last fill-up (${oShow(lastF.odo)}).`
       return
     }
     err.textContent = ''

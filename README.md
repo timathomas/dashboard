@@ -50,13 +50,18 @@ works with no signal after the first visit.
   a sudden jolt (2, 3 or 4 g, set in Settings) so it isn't overwritten.
   **Save this moment** does the same by hand. Each locked incident has a
   **Save to Photos** button. Audio is off by default.
-- **Page order:** Settings › Page order moves Drive, Trail, Nav, Cam and Fuel
-  into any order.
-- **In-app guide:** Settings › About › What Dashboard can do lists the
-  features. Under it, a line says whether the app and the odometer photo
-  reader are saved on the phone for use with no signal.
-- **Home-screen reminder:** the Start screen says how to add the app to the
-  home screen on every launch, until "Don't remind me again" is ticked.
+- **Page order:** Settings › Order of the pages moves Drive, Trail, Nav, Cam
+  and Fuel into any order, with Move up and Move down buttons.
+- **In-app guide:** Settings › About › How to use Dashboard, written for any
+  driver and illustrated with pictures of each page. Under the button, a line
+  says whether the app and the odometer photo reader are saved on the phone
+  for use with no signal.
+- **Add to Home Screen steps:** four illustrated steps that cover Safari with
+  a Share button, Safari with only the three-dot button (the iOS 26 default),
+  and the Open as Web App switch. The Start screen offers them on every launch
+  until "Don't remind me again" is ticked; Settings › About and the guide
+  open them too.
+- **Odometer in km or miles:** Settings › Fuel, for cars other than the Jimny.
 - **Suggest a change:** a button in Settings that opens a new GitHub issue on
   this repo, so a change can be dictated from the phone.
 
@@ -96,6 +101,8 @@ trip and destinations are kept in the phone's local storage.
 - `web/fuelpix.js` takes, reads and stores the fill-up photos, using the
   vendored Tesseract.js in `web/vendor/tesseract/` (the one dependency; see
   the README there).
+- `web/guide/` holds the pictures in the guide. `scripts/guide_shots.py`
+  retakes them from the demo drive; run it after a page changes its look.
 - `web/sw.js` caches the app for offline use: every file, the page included,
   is served from the cache first and refreshed in the background, so a push
   shows on the second launch after it. Bump `CACHE` there when the file list
@@ -110,6 +117,10 @@ To run it on the Mac: `python3 -m http.server 5199 -d web`, then open
 GPS only works from the Pages address.
 
 ## Limits
+
+- **Older iPhones are untested.** The layout uses features from iOS 16. Plain
+  fallbacks are in the stylesheet for older versions, but they have not been
+  run on one.
 
 - **Pump digits are not read from the photo.** The reader got segmented LCD
   digits wrong on all three made-up test images, so the amount is typed. The

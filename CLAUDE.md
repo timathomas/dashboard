@@ -40,6 +40,13 @@ indent (`npx prettier --no-semi --single-quote --print-width 100 --arrow-parens 
   signs, compass bias in the mount, and Split View behaviour on the iPhone Duo
   can't be checked headless; say so rather than calling them verified.
 - **Keep the README's feature list current** in the same commit as the change.
+- **Words on screen are for any driver, not only Tim** (2026-12-09): plain
+  American English, full sentences, no jargon, "your car" rather than "the
+  Jimny". Instructions carry a picture. When a page changes its look, retake
+  the guide's pictures with `scripts/guide_shots.py`.
+- **Add to Home Screen steps must fit every iPhone**: Safari with a Share
+  button, Safari with only the three-dot button, and the Open as Web App
+  switch. Check Apple's own page before rewording them.
 - **Colours follow the CiDR Lab palette** as `boondock_map/BRAND.md` sets it out
   (Tim, 2026-12-08): dark navy surfaces, cool blue text, CiDR red `#F9322B`
   for accents and alerts. Yellow only as an accent (warnings); purple only in

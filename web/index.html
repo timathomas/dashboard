@@ -9,7 +9,7 @@
     <title>Dashboard</title>
     <meta
       name="description"
-      content="Phone dashboard for the Jimny: GPS speed in mph, altitude, inclinometer, breadcrumb nav."
+      content="Turns an iPhone into a car dashboard: GPS speedometer, altitude, tilt, map, dashcam and fuel log."
     />
     <meta name="theme-color" content="#19222c" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -223,20 +223,24 @@
       <div>
         <h1>Dashboard</h1>
         <p>
-          Mount the phone, then tap Start and allow location and motion access. The screen stays on
-          while this is open.
+          Put the phone in its mount and tap Start. When the iPhone asks, allow Location and Motion.
+          The screen stays on while Dashboard is open.
         </p>
         <button class="btn primary" id="go">Start</button>
-        <a href="?demo">Run the demo drive</a>
-        <p class="a2hs" id="a2hs" hidden>
-          <b>Keep it on your home screen:</b> in Safari, tap Share
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1" />
+        <a href="?demo">Try it with a pretend drive</a>
+        <div class="a2hs" id="a2hs" hidden>
+          <svg class="appIco" viewBox="0 0 512 512" aria-hidden="true">
+            <rect width="512" height="512" rx="110" />
+            <path d="M133.1 366A150 150 0 1 1 378.9 366" />
+            <circle cx="352.4" cy="165.1" r="36" />
           </svg>
-          then <b>Add to Home Screen</b>. It then opens full screen, like an app, and works with
-          no signal.
-          <label><input type="checkbox" id="a2hsOff" /> Don't remind me again</label>
-        </p>
+          <div>
+            <b>Add Dashboard to your Home Screen</b>
+            <span>It then opens like an app, full screen, and works with no signal.</span>
+            <button class="btn" id="howBtn">Show me how</button>
+            <label><input type="checkbox" id="a2hsOff" /> Don't remind me again</label>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -261,15 +265,19 @@
           </div>
         </div>
         <label class="row"
-          ><span>Mirror for a windshield HUD</span><input type="checkbox" id="mirror"
+          ><span>Flip the screen, to reflect off the windshield</span><input type="checkbox" id="mirror"
         /></label>
         <label class="row"
-          ><span>Map north-up (off = heading-up)</span><input type="checkbox" id="northUp"
+          ><span>Keep north at the top of the map</span><input type="checkbox" id="northUp"
         /></label>
         <label class="row"
           ><span>Show only the speedometer</span><input type="checkbox" id="solo"
         /></label>
-        <h3>Page order</h3>
+        <h3>Order of the pages</h3>
+        <p class="note">
+          The pages sit side by side in this order, first on the left. Use the arrows to move a
+          page earlier or later.
+        </p>
         <ul id="orderList"></ul>
         <h3>Speedometer style</h3>
         <div class="seg styles" data-k="gauge">
@@ -341,7 +349,7 @@
           ><span>Beep when crossing the alert</span><input type="checkbox" id="beep"
         /></label>
         <label class="row"
-          ><span>Dial maximum (<span class="uSpd">mph</span>)</span
+          ><span>Highest speed on the dial (<span class="uSpd">mph</span>)</span
           ><input type="number" id="gmax" inputmode="numeric"
         /></label>
         <h3>Trail</h3>
@@ -353,16 +361,16 @@
         /></label>
         <div class="row">
           <span
-            >Level the inclinometer<br /><small
+            >Set the tilt gauges to level<br /><small
               >Park on flat ground with the phone in its mount</small
             ></span
           ><button class="btn" id="cal2">Set level</button>
         </div>
         <label class="row"
-          ><span>Reverse pitch direction</span><input type="checkbox" id="invPitch"
+          ><span>Reverse pitch<br /><small>If nose up shows as nose down</small></span><input type="checkbox" id="invPitch"
         /></label>
         <label class="row"
-          ><span>Reverse roll direction</span><input type="checkbox" id="invRoll"
+          ><span>Reverse roll<br /><small>If leaning right shows as leaning left</small></span><input type="checkbox" id="invRoll"
         /></label>
         <h3 id="dests">Destinations</h3>
         <div class="wpForm">
@@ -381,7 +389,7 @@
         <div class="fPix" id="fPix"></div>
         <input type="file" accept="image/*" capture="environment" id="fCam" hidden />
         <div class="wpForm">
-          <input id="fOdo" type="number" inputmode="decimal" placeholder="Odometer (km)" />
+          <input id="fOdo" type="number" inputmode="decimal" placeholder="Odometer" />
           <input id="fAmt" type="number" inputmode="decimal" placeholder="Gallons" />
           <button class="btn" id="fAdd">Add fill-up</button>
         </div>
@@ -392,12 +400,25 @@
         <p class="err" id="fErr"></p>
         <ul id="fList"></ul>
         <p class="note" id="fBins"></p>
+        <div class="row">
+          <span>The odometer reads in</span>
+          <div class="seg" data-k="odoU">
+            <button data-v="km">Kilometers</button><button data-v="mi">Miles</button>
+          </div>
+        </div>
         <p class="note">
-          Enter the Jimny's odometer in km as it reads, and the <span id="fAmtL">gallons</span> on
-          the pump. Measured economy is full tank to full tank. The estimate is a model of speed,
-          acceleration and climb from GPS, corrected by your fill-ups; it is a rough guess until a
-          few tanks are logged. Gear changes can't be seen from the phone. The odometer photo
-          is read on the phone; the pump photo is for typing from. Both are kept with the fill-up.
+          At each fill-up, enter the odometer reading and the fuel you added. Fuel economy is worked
+          out from one full tank to the next, so the first figure appears after your second full
+          fill-up.
+        </p>
+        <p class="note">
+          You can take photos instead of typing. The odometer photo is read for you: check the
+          number it finds. The pump photo is shown so you can copy the amount from it. Both photos
+          stay on this phone.
+        </p>
+        <p class="note">
+          The estimate for the current tank is calculated from your speed and the hills you climb,
+          then corrected using your fill-ups. Expect it to be rough for the first few tanks.
         </p>
         <h3>Dashcam</h3>
         <div class="row">
@@ -410,7 +431,8 @@
         <label class="row"
           ><span
             >Record audio<br /><small
-              >Washington needs everyone's consent to record a private conversation</small
+              >In some places it is illegal to record a private conversation without everyone's
+              consent</small
             ></span
           ><input type="checkbox" id="camAudio"
         /></label>
@@ -418,8 +440,8 @@
           <button class="btn danger" id="camClear">Clear rolling footage</button>
         </div>
         <p class="note">
-          Keeps the last 30 one-minute clips (about 340 MB). Locked incidents stay until you delete
-          them. Recording runs only while Dashboard is on screen.
+          The dashcam keeps the last 30 minutes of driving, in one-minute clips (about 340 MB).
+          Saved moments stay until you delete them. It records only while Dashboard is on screen.
         </p>
         <h3>Trip</h3>
         <div class="tripBtns">
@@ -427,12 +449,14 @@
           ><button class="btn danger" id="reset">Reset trip</button>
         </div>
         <p class="note">
-          Speed, heading and altitude come from GPS; the dial ignores drift under about 1 mph. GPS
-          altitude is typically within 10–30 ft, so grade is a rough guide on short climbs.
+          Speed, heading and altitude come from GPS. Below about 1 mph the speedometer shows 0,
+          because GPS drifts a little even when parked. GPS altitude is usually within 10 to 30 ft,
+          so the grade figure is only a rough guide on short climbs.
         </p>
         <h3>About</h3>
         <div class="tripBtns">
-          <button class="btn" id="guideBtn">What Dashboard can do</button>
+          <button class="btn" id="guideBtn">How to use Dashboard</button>
+          <button class="btn" id="howBtn2">Add to Home Screen</button>
         </div>
         <p class="note" id="offNote"></p>
         <h3>Change this app</h3>
@@ -446,84 +470,262 @@
           >
         </div>
         <p class="note">
-          Opens a new GitHub issue on timathomas/dashboard. Dictate the change there.
+          Opens a page on GitHub where you can describe the change you would like. Needs signal.
         </p>
       </div>
     </div>
+    <div class="overlay" id="howto" hidden>
+      <div class="sheetIn guide">
+        <header>
+          <h2>Add to Home Screen</h2>
+          <button class="btn primary" id="howX">Done</button>
+        </header>
+        <p>
+          Adding Dashboard to the Home Screen gives it its own icon. Opened from that icon it fills
+          the whole screen and works with no signal. These steps use <b>Safari</b>, the iPhone's
+          own browser.
+        </p>
+        <ol class="steps">
+          <li>
+            <svg viewBox="0 0 260 120" role="img" aria-label="Two Safari toolbars: one with a Share button, one with a three-dot button">
+              <rect class="bar" x="8" y="10" width="244" height="40" rx="12" />
+              <path class="ic" d="M30 22l-8 8 8 8M58 22l8 8-8 8" />
+              <g class="hot"><circle cx="130" cy="30" r="17" /></g>
+              <path class="ic" d="M130 34V19M124 25l6-6 6 6M122 30h-2v11h20V30h-2" />
+              <path class="ic" d="M186 22h14v16h-14zM186 22q7 4 14 0" />
+              <path class="ic" d="M222 24h12v12h-12zM226 20h12v12" />
+              <rect class="bar" x="8" y="70" width="244" height="40" rx="20" />
+              <path class="ic" d="M30 82l-8 8 8 8" />
+              <rect class="pill" x="48" y="79" width="150" height="22" rx="11" />
+              <text class="t" x="123" y="94">dashboard</text>
+              <g class="hot"><circle cx="226" cy="90" r="17" /></g>
+              <circle class="dot" cx="218" cy="90" r="2.6" /><circle class="dot" cx="226" cy="90" r="2.6" /><circle class="dot" cx="234" cy="90" r="2.6" />
+              <text class="or" x="130" y="64">or</text>
+            </svg>
+            <div>
+              <b>Tap Share</b>, the square with an arrow pointing up. If you cannot see it, tap the
+              <b>three dots</b> first, then tap <b>Share</b>. If no toolbar shows at all, tap the
+              top of the screen, or scroll up a little, to bring it back.
+            </div>
+          </li>
+          <li>
+            <svg viewBox="0 0 260 120" role="img" aria-label="The Share list with Add to Home Screen highlighted">
+              <rect class="bar" x="8" y="6" width="244" height="108" rx="14" />
+              <text class="t l" x="24" y="30">Copy</text>
+              <path class="sep" d="M20 40H240" />
+              <text class="t l" x="24" y="60">Add Bookmark</text>
+              <path class="sep" d="M20 70H240" />
+              <rect class="hotrow" x="14" y="76" width="232" height="30" rx="8" />
+              <text class="t l strong" x="24" y="96">Add to Home Screen</text>
+              <path class="ic" d="M214 82h18v18h-18zM223 86v10M218 91h10" />
+            </svg>
+            <div>
+              Scroll down the list and tap <b>Add to Home Screen</b>. If it is not in the list,
+              scroll to the bottom, tap <b>Edit Actions</b> and add it from there.
+            </div>
+          </li>
+          <li>
+            <svg viewBox="0 0 260 120" role="img" aria-label="The Add to Home Screen panel with the Add button highlighted">
+              <rect class="bar" x="8" y="6" width="244" height="108" rx="14" />
+              <text class="t l" x="24" y="30">Cancel</text>
+              <g class="hot"><rect x="196" y="14" width="46" height="26" rx="13" /></g>
+              <text class="t strong" x="219" y="31">Add</text>
+              <path class="sep" d="M20 48H240" />
+              <rect class="mini" x="24" y="58" width="24" height="24" rx="6" />
+              <text class="t l" x="58" y="75">Dashboard</text>
+              <path class="sep" d="M20 90H240" />
+              <text class="t l" x="24" y="107">Open as Web App</text>
+              <rect class="tog" x="204" y="94" width="34" height="18" rx="9" />
+              <circle class="knob" cx="229" cy="103" r="7" />
+            </svg>
+            <div>
+              If you see a switch called <b>Open as Web App</b>, leave it on. Then tap <b>Add</b>.
+              Older iPhones do not show the switch; just tap Add.
+            </div>
+          </li>
+          <li>
+            <svg viewBox="0 0 260 120" role="img" aria-label="The Dashboard icon on the Home Screen">
+              <rect class="bar" x="8" y="6" width="244" height="108" rx="14" />
+              <rect class="ghost" x="30" y="24" width="44" height="44" rx="11" />
+              <rect class="ghost" x="186" y="24" width="44" height="44" rx="11" />
+              <g class="hot"><rect x="102" y="18" width="56" height="56" rx="16" /></g>
+              <rect class="mini" x="108" y="24" width="44" height="44" rx="11" />
+              <path class="icArc" d="M119.5 55.5A13 13 0 1 1 140.5 55.5" />
+              <circle class="icDot" cx="138.3" cy="38" r="3.4" />
+              <text class="t" x="130" y="92">Dashboard</text>
+            </svg>
+            <div>
+              From now on, <b>open Dashboard from its icon</b> on the Home Screen, not from Safari.
+            </div>
+          </li>
+        </ol>
+        <p class="note">
+          Using Chrome or another browser on the iPhone? Its Share button is beside the address.
+          The rest of the steps are the same. If Add to Home Screen is missing, open this page in
+          Safari.
+        </p>
+      </div>
+    </div>
+
     <div class="overlay" id="guide" hidden>
       <div class="sheetIn guide">
         <header>
-          <h2>Guide</h2>
+          <h2>How to use Dashboard</h2>
           <button class="btn primary" id="guideX">Done</button>
         </header>
-        <h3>Speedometer</h3>
         <p>
-          GPS speed in mph, with km/h underneath to check against the Jimny's own speedo. Tap the
-          dial to swap the two. Set a speed alert in Settings: it is marked in red and the number
-          turns red past it, with an optional beep.
+          Dashboard turns an iPhone into an extra instrument panel for a car. It shows your speed,
+          altitude and direction, how far the car is tilted, and a simple map of where you have
+          driven. It can also record the road like a dashcam and keep a fuel log. There is no
+          account, and nothing leaves the phone.
+        </p>
+
+        <h3>Getting started</h3>
+        <ol>
+          <li>
+            Add Dashboard to the Home Screen so it opens like an app.
+            <button class="btn" id="howBtn3">Show me how</button>
+          </li>
+          <li>Put the phone in a mount where it can see the sky through the windshield.</li>
+          <li>
+            Open Dashboard and tap <b>Start</b>. When the iPhone asks, allow <b>Location</b> and
+            <b>Motion</b>.
+          </li>
+        </ol>
+        <p>
+          If the speed stays at 0 while driving, open the iPhone's Settings app, go to Privacy &amp;
+          Security, then Location Services, then Safari Websites. Choose <b>While Using the App</b>
+          and switch on <b>Precise Location</b>.
+        </p>
+
+        <h3>The speedometer</h3>
+        <figure>
+          <img src="guide/speedo.png" alt="The seven speedometer styles" loading="lazy" width="1000" height="456" />
+          <figcaption>The seven styles: Dot, Classic, Numeral, Line, Ticks, Bloom and Tape.</figcaption>
+        </figure>
+        <p>
+          The large number is your speed from GPS. The smaller number under it is the same speed in
+          the other unit. <b>Tap the speedometer</b> to swap miles per hour and kilometers per hour.
         </p>
         <p>
-          <b>Seven styles</b> under Settings › Speedometer style: Dot, Classic, Numeral, Line,
-          Ticks, Bloom and Tape. <b>Show only the speedometer</b> hides everything else so the dial
-          fills the screen.
-        </p>
-        <h3>Pages</h3>
-        <p>
-          Swipe, or tap the names under the tiles. Put them in any order under Settings › Page
-          order.
+          To change its look, open Settings (the sliders button, bottom right) and pick one under
+          <b>Speedometer style</b>. To fill the whole screen with the speedometer, switch on
+          <b>Show only the speedometer</b>.
         </p>
         <p>
-          <b>Drive:</b> altitude, heading, the trip's elevation profile, distance, moving time,
-          average speed and grade.
+          To be warned when you go too fast, enter a speed under <b>Alert above</b> in Settings. The
+          number turns red above that speed. You can add a beep.
         </p>
+
+        <h3>The five pages</h3>
         <p>
-          <b>Trail:</b> pitch and roll with warning angles, climb and drop totals. Park on flat
-          ground and tap Set level once the phone is in its mount.
+          Beside the speedometer are five pages. <b>Swipe sideways</b> to move between them, or tap
+          a name in the row underneath.
         </p>
+        <figure>
+          <img src="guide/drive.png" alt="The Drive page" loading="lazy" width="908" height="648" />
+          <figcaption>
+            <b>Drive.</b> Altitude, the direction you are heading, a chart of the hills on this
+            trip, distance, time spent moving, average speed, and how steep the road is.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="guide/trail.png" alt="The Trail page" loading="lazy" width="908" height="648" />
+          <figcaption>
+            <b>Trail.</b> How far the car is tipped forward or back (pitch) and to the side (roll),
+            for driving off road. The tiles turn yellow, then red, as the tilt reaches the warning
+            angles set in Settings. Before first use, park on level ground with the phone in its
+            mount and tap <b>Set level</b>.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="guide/nav.png" alt="The Nav page" loading="lazy" width="908" height="648" />
+          <figcaption>
+            <b>Nav.</b> A line showing where you have driven, with you in the middle. Tap
+            <b>Pin here</b> to mark a spot, such as a camp or a turnoff. Choose a destination to see
+            how far away it is and in which direction, in a straight line. For spoken turn-by-turn
+            directions, tap <b>Apple Maps</b> or <b>Google Maps</b>; those need signal.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="guide/cam.png" alt="The Cam page" loading="lazy" width="908" height="648" />
+          <figcaption>
+            <b>Cam.</b> A dashcam that uses the back camera. It keeps the last 30 minutes and
+            records over the oldest footage. A hard jolt saves that moment automatically, and
+            <b>Save this moment</b> does the same when you tap it. Saved moments can be copied to
+            Photos. It records only while Dashboard is on screen.
+          </figcaption>
+        </figure>
+        <figure>
+          <img src="guide/fuel.png" alt="The Fuel page" loading="lazy" width="908" height="648" />
+          <figcaption>
+            <b>Fuel.</b> Your real fuel economy, worked out from your fill-ups, and an estimate for
+            the tank you are on now. It also shows how gently you pull away: the average time from
+            a stop to 20 mph, and how many starts were quick.
+          </figcaption>
+        </figure>
+
+        <h3>Changing the order of the pages</h3>
+        <figure>
+          <img src="guide/order.png" alt="The Order of the pages list in Settings" loading="lazy" width="1328" height="708" />
+          <figcaption>Settings, under Order of the pages.</figcaption>
+        </figure>
+        <ol>
+          <li>Tap the Settings button (the sliders, bottom right).</li>
+          <li>Find <b>Order of the pages</b>. The list shows the pages from first to last.</li>
+          <li>
+            Tap <b>Move up</b> to move a page earlier, or <b>Move down</b> to move it later. The
+            change happens straight away.
+          </li>
+          <li>Tap <b>Done</b>.</li>
+        </ol>
+
+        <h3>Logging fuel</h3>
+        <ol>
+          <li>Fill the tank. On the Fuel page, tap <b>Add a fill-up</b>.</li>
+          <li>
+            Type the odometer reading and the amount of fuel. Or tap <b>Photo of odometer</b> and
+            <b>Photo of pump</b>: the odometer is read for you, and the pump photo is shown so you
+            can copy the amount.
+          </li>
+          <li>Tap <b>Add fill-up</b>.</li>
+        </ol>
         <p>
-          <b>Nav:</b> a breadcrumb trail of where you have been, pinned spots, and the straight-line
-          distance and bearing to a destination. One tap hands the destination to Apple Maps or
-          Google Maps for turn-by-turn. Add destinations in Settings.
+          Fuel economy appears after the second full tank. If your odometer shows miles rather than
+          kilometers, change <b>The odometer reads in</b> under Fuel in Settings.
         </p>
-        <p>
-          <b>Cam:</b> a dashcam using the back camera. It keeps the last 30 minutes in one-minute
-          clips. Jolt save locks the clip around a sudden jolt so it is not overwritten, and Save
-          this moment does the same by hand. Locked clips can be saved to Photos. It records only
-          while Dashboard is on screen.
-        </p>
-        <p>
-          <b>Fuel:</b> measured mpg from your fill-ups, an estimated mpg for the current tank, and
-          how you have been driving: time from a stop to 20 mph, brisk starts and average moving
-          speed.
-        </p>
-        <h3>Logging a fill-up</h3>
-        <p>
-          On the Fuel page tap Add a fill-up. Enter the Jimny's odometer in km and the gallons from
-          the pump, or photograph them: the odometer is read from its photo for you to check, and
-          the pump photo is shown to type from. Measured mpg needs two full fill-ups. The estimate
-          is a rough guess until a few tanks are logged.
-        </p>
+
         <h3>Display</h3>
         <p>
-          Dark, light and night-red themes: the moon button cycles them. Units switch between mph,
-          feet and miles and km/h, metres and km. Mirror mode flips the screen for a windshield
-          reflection.
+          The moon button switches between dark, light and a dim red for night driving. Settings
+          also lets you change units and flip the screen for reflecting off the windshield.
         </p>
-        <h3>Trip</h3>
+
+        <h3>Trips</h3>
         <p>
-          The trip keeps running between launches until you reset it in Settings. Export track
-          saves it as a GPX file.
+          A trip keeps counting, even if you close the app, until you tap <b>Reset trip</b> in
+          Settings. <b>Export track</b> saves the route as a GPX file that mapping apps can open.
         </p>
+
+        <h3>Using it with no signal</h3>
+        <p>
+          Dashboard is built for places without phone signal. After you have opened it once with
+          signal, it runs without any. To check, open Settings and look under <b>About</b>: it says
+          whether the app is saved on this phone. Apple Maps, Google Maps and Suggest a change are
+          the only parts that need signal.
+        </p>
+
         <h3>Good to know</h3>
-        <p>
-          Everything stays on the phone. It works with no signal once it has been opened with one.
-          The screen stays on while Dashboard is open. Speed, altitude and heading come from GPS,
-          so they need a view of the sky.
-        </p>
-        <p>
-          To change something, use Suggest a change in Settings. To try it without driving, add
-          <b>?demo</b> to the address.
-        </p>
+        <ul>
+          <li>GPS needs a view of the sky. It can take a minute to settle after you start.</li>
+          <li>The screen stays on while Dashboard is open, so keep the phone charging on long drives.</li>
+          <li>
+            If the bottom of the screen says <b>Screen may sleep</b>, open the iPhone's Settings
+            app, go to Display &amp; Brightness, then Auto-Lock, and choose Never.
+          </li>
+          <li>The fuel estimate and the grade figure are guides, not exact measurements.</li>
+          <li>After an update, the new version appears the second time you open the app.</li>
+        </ul>
       </div>
     </div>
     <script type="module" src="app.js"></script>
