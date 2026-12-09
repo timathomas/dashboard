@@ -190,10 +190,7 @@
               <button class="btn primary" id="fOpen">Add a fill-up</button>
             </div>
           </div>
-          <div class="dots" id="dots">
-            <button class="on">Drive</button><button>Trail</button><button>Nav</button
-            ><button>Cam</button><button>Fuel</button>
-          </div>
+          <div class="dots" id="dots"></div>
         </section>
       </main>
       <footer>
@@ -238,6 +235,7 @@
           </svg>
           then <b>Add to Home Screen</b>. It then opens full screen, like an app, and works with
           no signal.
+          <label><input type="checkbox" id="a2hsOff" /> Don't remind me again</label>
         </p>
       </div>
     </div>
@@ -271,6 +269,8 @@
         <label class="row"
           ><span>Show only the speedometer</span><input type="checkbox" id="solo"
         /></label>
+        <h3>Page order</h3>
+        <ul id="orderList"></ul>
         <h3>Speedometer style</h3>
         <div class="seg styles" data-k="gauge">
           <button data-v="dot">
@@ -434,6 +434,7 @@
         <div class="tripBtns">
           <button class="btn" id="guideBtn">What Dashboard can do</button>
         </div>
+        <p class="note" id="offNote"></p>
         <h3>Change this app</h3>
         <div class="tripBtns">
           <a
@@ -467,7 +468,10 @@
           fills the screen.
         </p>
         <h3>Pages</h3>
-        <p>Swipe, or tap the names under the tiles.</p>
+        <p>
+          Swipe, or tap the names under the tiles. Put them in any order under Settings › Page
+          order.
+        </p>
         <p>
           <b>Drive:</b> altitude, heading, the trip's elevation profile, distance, moving time,
           average speed and grade.

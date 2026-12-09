@@ -33,6 +33,12 @@ There is no build, so the check is the page itself.
    lands in IndexedDB `dashcam` 30 s later.
 7. Watch `pageerror` and console errors — one script error blanks every tile.
 
+8. Offline: the service worker registers on https, or on localhost when the
+   address has `?sw`. Open `http://localhost:5199/?sw`, tap Start, wait about
+   15 s (the photo reader loads 8 s after Start), then
+   `context.set_offline(True)` in Playwright and load the page again. Without
+   `?sw` a localhost run has no worker and never serves a stale copy.
+
 Only the phone in the Jimny can answer: inclinometer signs in the mount,
 compass bias, GPS altitude accuracy, and Split View on the iPhone Duo. Say so
 rather than calling them verified.

@@ -48,6 +48,8 @@ function worker() {
           corePath: new URL(V, location.href).href,
           langPath: new URL(V, location.href).href,
           gzip: true,
+          // a real same-origin worker, so its files pass through the service worker's cache
+          workerBlobURL: false,
         }),
       )
       .then(async w => {

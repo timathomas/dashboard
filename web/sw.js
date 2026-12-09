@@ -1,16 +1,20 @@
 /**
  * Dashboard service worker — offline app shell.
  *
- * Follows boondock_map's worker: the shell is precached at install so the
- * first visit already survives losing signal, navigations are network-first
- * so a new push lands on the next launch, and the other files are served
- * stale-while-revalidate. Nothing here is cross-origin, so nothing else is
- * cached.
+ * The shell is precached at install so the first visit already survives
+ * losing signal. Everything, the page included, is then served from the cache
+ * first and refreshed in the background, so a launch never waits on a weak
+ * signal; a new push shows on the second launch after it. Nothing here is
+ * cross-origin, so nothing else is cached.
+ *
+ * Install fetches each shell file on its own. One that cannot be fetched is
+ * copied from the previous cache, so a bad connection during an update never
+ * leaves the phone with less than it had.
  *
  * Bump CACHE on any change to the SHELL list.
  */
 
-const CACHE = 'dashboard-shell-v7'
+const CACHE = 'dashboard-shell-v8'
 
 const SHELL = [
   './',
@@ -30,16 +34,31 @@ const SHELL = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => c.addAll(SHELL))
-      .catch(() => {})   // a missing entry must not block activation
+      .then(c => Promise.all(SHELL.map(u =>
+        fetch(new Request(u, { cache: 'reload' }))
+          .then(res => {
+            if (!res.ok) throw new Error(res.status)
+            return c.put(u, res)
+          })
+          .catch(() => caches.match(u).then(old => old && c.put(u, old)))
+          .catch(() => {})
+      )))
       .then(() => self.skipWaiting())
   )
 })
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.open(CACHE)
+      // files fetched after install (the photo reader) move over from the old cache
+      .then(c => caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k =>
+        caches.open(k)
+          .then(old => old.keys().then(reqs => Promise.all(reqs.filter(r => r.url.includes('/vendor/')).map(r =>
+            c.match(r).then(hit => hit || old.match(r).then(res => res && c.put(r, res)))
+          ))))
+          .catch(() => {})
+          .then(() => caches.delete(k))
+      ))))
       .then(() => self.clients.claim())
   )
 })
@@ -48,33 +67,25 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url)
   if (e.request.method !== 'GET') return
   if (url.origin !== self.location.origin) return
-
-  if (e.request.mode === 'navigate') {
-    e.respondWith(
-      fetch(e.request)
-        .then(res => {
-          const copy = res.clone()
-          caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {})
-          return res
-        })
-        .catch(() => caches.match(e.request, { ignoreSearch: true })
-          .then(r => r || caches.match('./index.html')))
-    )
-    return
-  }
+  const nav = e.request.mode === 'navigate'
 
   e.respondWith(
-    caches.match(e.request).then(cached => {
+    caches.match(e.request, { ignoreSearch: nav }).then(cached => {
       const network = fetch(e.request)
         .then(res => {
           if (res.ok && res.status !== 206) {
             const copy = res.clone()
-            caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {})
+            // the page is stored without its query, so ?demo and the bare address share one copy
+            caches.open(CACHE).then(c => c.put(nav ? url.origin + url.pathname : e.request, copy)).catch(() => {})
           }
           return res
         })
-        .catch(() => cached)
-      return cached || network
+        .catch(() => cached || (nav ? caches.match('./index.html') : Response.error()))
+      if (cached) {
+        e.waitUntil(network.catch(() => {}))
+        return cached
+      }
+      return network
     })
   )
 })

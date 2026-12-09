@@ -13,6 +13,26 @@ import { initFuel } from './fuel.js'
 
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)]
+// Writes that skip the DOM when nothing changed. render() runs eight times a second and most
+// values hold still between GPS fixes; these keep it from touching the page for no reason.
+// Use them only for elements that are never rebuilt, and for every write to those elements.
+const elc = {},
+  was = {}
+const el = s => elc[s] || (elc[s] = document.querySelector(s))
+const put = (s, v) => {
+  v = String(v)
+  if (was[s] !== v) {
+    was[s] = v
+    el(s).textContent = v
+  }
+}
+const putA = (s, a, v) => {
+  const k = s + '@' + a
+  if (was[k] !== v) {
+    was[k] = v
+    a === 'class' ? (el(s).className = v) : el(s).setAttribute(a, v)
+  }
+}
 const DEMO = new URLSearchParams(location.search).has('demo')
 const PFX = DEMO ? 'dashdemo.' : 'dash.'
 const LS = {
@@ -37,6 +57,8 @@ const DEF = {
   theme: 'dark',
   gauge: 'dot',
   solo: false,
+  order: ['drive', 'trail', 'nav', 'cam', 'fuel'],
+  noA2hs: false,
   alertMs: 29.06,
   beep: false,
   gmaxImp: 80,
@@ -224,10 +246,12 @@ function grade() {
   return ref ? ((altF - ref.a) / (T.dist - ref.d)) * 100 : null
 }
 function onErr(e) {
-  $('#gpsT').textContent =
+  put(
+    '#gpsT',
     e.code === 1
       ? 'Location blocked: Settings › Privacy › Location Services › Safari Websites'
-      : 'GPS: ' + e.message
+      : 'GPS: ' + e.message,
+  )
 }
 
 /* ---------- compass & inclinometer ---------- */
@@ -316,7 +340,7 @@ async function wake() {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && started) wake()
-  else LS.set('trip', T)
+  else saveTrip()
 })
 function start() {
   $('#start').hidden = true
@@ -394,7 +418,10 @@ const GLAY = {
 }
 const BLOOM0 = 0.22 // bloom disc size at a standstill, as a share of full
 let gLit = -1,
-  tapePx = 4
+  tapePx = 4,
+  gStyle = 'dot',
+  gNode = null,
+  gLast = ''
 function buildGauge() {
   const g = GLAY[S.gauge] ? S.gauge : 'dot',
     L = GLAY[g],
@@ -478,38 +505,53 @@ function buildGauge() {
   $('#ticks').innerHTML = s
   $('#gfx').innerHTML = x
   gLit = -1
+  gLast = ''
+  gStyle = g
+  gNode = $({ classic: '#arcFg', dot: '#gDot', line: '#gLine', bloom: '#gBloom', tape: '#gTape', ticks: '#gTicks' }[g] || '#gauge')
   drawGauge(live.spd * U().spd)
 }
 function drawGauge(v) {
   const max = gMax(),
     f = Math.max(0, Math.min(1, v / max)),
-    g = $('#gauge').dataset.g,
-    dash = `${(f * 1000).toFixed(1)} 1000`
-  if (g === 'classic') $('#arcFg').setAttribute('stroke-dasharray', dash)
-  else if (g === 'dot') $('#gDot').style.transform = `rotate(${(270 * f).toFixed(1)}deg)`
-  else if (g === 'line') $('#gLine').setAttribute('stroke-dasharray', dash)
-  else if (g === 'bloom')
-    $('#gBloom').style.transform = `scale(${(BLOOM0 + (1 - BLOOM0) * f).toFixed(3)})`
-  else if (g === 'tape')
-    $('#gTape').style.transform = `translateX(${(-f * max * tapePx).toFixed(1)}px)`
-  else if (g === 'ticks') {
+    g = gStyle
+  if (g === 'numeral') return
+  if (g === 'ticks') {
     const n = Math.round(f * 60)
     if (n === gLit) return
     gLit = n
-    ;[...$('#gTicks').children].forEach((t, i) => {
+    ;[...gNode.children].forEach((t, i) => {
       t.classList.toggle('on', i < n)
       t.classList.toggle('cur', i === n)
     })
+    return
   }
+  const val =
+    g === 'dot'
+      ? `rotate(${(270 * f).toFixed(1)}deg)`
+      : g === 'bloom'
+        ? `scale(${(BLOOM0 + (1 - BLOOM0) * f).toFixed(3)})`
+        : g === 'tape'
+          ? `translateX(${(-f * max * tapePx).toFixed(1)}px)`
+          : `${(f * 1000).toFixed(1)} 1000`
+  if (val === gLast) return
+  gLast = val
+  if (g === 'classic' || g === 'line') gNode.setAttribute('stroke-dasharray', val)
+  else gNode.style.transform = val
 }
 
 /* ---------- drawing ---------- */
+let tapeKey = null,
+  profKey = null,
+  mapKey = null
 function drawTape(h) {
   const el = $('#tape'),
     Wd = el.clientWidth || 300,
     c = Wd / 2,
     px = Wd / 110
   let s = ''
+  const key = h == null ? '' : Math.round(h * 2) + ':' + Wd
+  if (key === tapeKey) return
+  tapeKey = key
   if (h == null) {
     el.innerHTML = ''
     return
@@ -532,6 +574,10 @@ function drawProf() {
     a = T.alts,
     u = U()
   if (!Wd || !H) return
+  const last = a[a.length - 1],
+    key = [Wd, H, a.length, last ? last.d.toFixed(0) + last.a.toFixed(1) : '', S.units].join()
+  if (key === profKey) return
+  profKey = key
   el.setAttribute('viewBox', `0 0 ${Wd} ${H}`)
   if (a.length < 2) {
     el.innerHTML = `<text class="empty" x="${Wd / 2}" y="${H / 2}">Draws as you drive</text>`
@@ -558,7 +604,12 @@ function drawProf() {
   const L = a[a.length - 1]
   el.innerHTML = `<path class="area" d="${p}"/><text class="ax" x="0" y="11">${Math.round(hi * u.alt)}</text><text class="ax" x="0" y="${H - 2}">${Math.round(lo * u.alt)}</text><circle class="now" cx="${X(L.d).toFixed(1)}" cy="${Y(L.a).toFixed(1)}" r="4"/>`
 }
-const css = n => getComputedStyle(document.body).getPropertyValue(n).trim()
+// theme colours for the canvas, read once per theme rather than on every frame
+const cssC = {}
+const css = n => {
+  const k = S.theme + n
+  return cssC[k] || (cssC[k] = getComputedStyle(document.body).getPropertyValue(n).trim())
+}
 function niceStep(m) {
   const u = U(),
     v = m * u.small,
@@ -575,6 +626,21 @@ function drawMap() {
     Wd = Math.round(r.width * dpr),
     H = Math.round(r.height * dpr)
   if (!Wd || !H) return
+  const hNow = curHdg().h,
+    key = [
+      Wd,
+      H,
+      live.lat == null ? '' : live.lat.toFixed(6) + live.lon.toFixed(6),
+      hNow == null ? '' : Math.round(hNow),
+      T.track.length,
+      W.length,
+      wpi,
+      S.northUp,
+      S.theme,
+      S.units,
+    ].join()
+  if (key === mapKey) return
+  mapKey = key
   if (cv.width !== Wd || cv.height !== H) {
     cv.width = Wd
     cv.height = H
@@ -739,105 +805,104 @@ function render() {
   const u = U(),
     v = live.spd * u.spd,
     max = gMax()
-  $('#spd').textContent = Math.round(v)
-  $('#spdU').textContent = u.spdL
-  $('#spd2').textContent = Math.round(live.spd * u.spd2) + ' ' + u.spd2L
+  put('#spd', Math.round(v))
+  put('#spdU', u.spdL)
+  put('#spd2', Math.round(live.spd * u.spd2) + ' ' + u.spd2L)
   drawGauge(v)
-  $('#maxT').textContent = 'max ' + Math.round(T.max * u.spd)
+  put('#maxT', 'max ' + Math.round(T.max * u.spd))
   const over = S.alertMs > 0 && live.spd > S.alertMs
-  document.body.classList.toggle('over', over)
+  if (over !== prevOver) document.body.classList.toggle('over', over)
   if (over && !prevOver && S.beep) beep()
   prevOver = over
 
-  $('#alt').textContent = altF == null ? '—' : Math.round(altF * u.alt).toLocaleString()
-  $('#altAcc').textContent = live.altAcc ? '±' + Math.round(live.altAcc * u.alt) + ' ' + u.altL : ''
+  put('#alt', altF == null ? '—' : Math.round(altF * u.alt).toLocaleString())
+  put('#altAcc', live.altAcc ? '±' + Math.round(live.altAcc * u.alt) + ' ' + u.altL : '')
   const hd = curHdg()
-  $('#hdgC').textContent = hd.h == null ? '—' : card(hd.h)
-  $('#hdgD').textContent = hd.h == null ? '' : Math.round(hd.h) + '°'
-  $('#hdgSrc').textContent = hd.src
+  put('#hdgC', hd.h == null ? '—' : card(hd.h))
+  put('#hdgD', hd.h == null ? '' : Math.round(hd.h) + '°')
+  put('#hdgSrc', hd.src)
   drawTape(hd.h)
-  $('#ascT').textContent =
-    `↑ ${Math.round(T.asc * u.alt)}  ↓ ${Math.round(T.desc * u.alt)} ${u.altL}`
+  put('#ascT', `↑ ${Math.round(T.asc * u.alt)}  ↓ ${Math.round(T.desc * u.alt)} ${u.altL}`)
   const td = T.dist * u.dist
-  $('#trip').textContent = td < 100 ? td.toFixed(1) : Math.round(td)
-  $('#moving').textContent = hm(T.moving)
-  $('#avg').textContent = T.moving > 30 ? Math.round((T.dist / T.moving) * u.spd) : 0
+  put('#trip', td < 100 ? td.toFixed(1) : Math.round(td))
+  put('#moving', hm(T.moving))
+  put('#avg', T.moving > 30 ? Math.round((T.dist / T.moving) * u.spd) : 0)
   const gr = grade()
-  $$('.grade').forEach(
-    e => (e.textContent = gr == null ? '—' : (gr > 0 ? '+' : '') + gr.toFixed(0)),
-  )
-  $('#asc').textContent = Math.round(T.asc * u.alt)
-  $('#desc').textContent = Math.round(T.desc * u.alt)
+  const grT = gr == null ? '—' : (gr > 0 ? '+' : '') + gr.toFixed(0)
+  put('#gradeT1 .grade', grT)
+  put('#gradeT2 .grade', grT)
+  put('#asc', Math.round(T.asc * u.alt))
+  put('#desc', Math.round(T.desc * u.alt))
 
   const at = attitude()
   if (at) {
     const p = at.p,
       r = at.r,
       cl = (x, w) => (Math.abs(x) >= w * 1.5 ? 'bad' : Math.abs(x) >= w ? 'warn' : '')
-    $('#pitch').textContent = Math.abs(p).toFixed(0) + '°'
-    $('#pitchD').textContent = Math.abs(p) < 1 ? 'level' : p > 0 ? 'nose up' : 'nose down'
-    $('#roll').textContent = Math.abs(r).toFixed(0) + '°'
-    $('#rollD').textContent =
-      Math.abs(r) < 1 ? 'level' : r > 0 ? 'right side down' : 'left side down'
-    $('#jSide').setAttribute(
-      'transform',
-      `rotate(${(-Math.max(-45, Math.min(45, p))).toFixed(1)} 100 104)`,
-    )
-    $('#jRear').setAttribute(
-      'transform',
-      `rotate(${Math.max(-45, Math.min(45, r)).toFixed(1)} 100 104)`,
-    )
-    $('#pitchT').className = 'tile inc ' + cl(p, S.pitchWarn)
-    $('#rollT').className = 'tile inc ' + cl(r, S.rollWarn)
+    put('#pitch', Math.abs(p).toFixed(0) + '°')
+    put('#pitchD', Math.abs(p) < 1 ? 'level' : p > 0 ? 'nose up' : 'nose down')
+    put('#roll', Math.abs(r).toFixed(0) + '°')
+    put('#rollD', Math.abs(r) < 1 ? 'level' : r > 0 ? 'right side down' : 'left side down')
+    putA('#jSide', 'transform', `rotate(${(-Math.max(-45, Math.min(45, p))).toFixed(1)} 100 104)`)
+    putA('#jRear', 'transform', `rotate(${Math.max(-45, Math.min(45, r)).toFixed(1)} 100 104)`)
+    putA('#pitchT', 'class', 'tile inc ' + cl(p, S.pitchWarn))
+    putA('#rollT', 'class', 'tile inc ' + cl(r, S.rollWarn))
   } else {
-    $('#pitchD').textContent = started ? 'no motion sensor' : ''
-    $('#rollD').textContent = ''
+    put('#pitchD', started ? 'no motion sensor' : '')
+    put('#rollD', '')
   }
-  $('#calNote').textContent = S.cal || DEMO ? '' : 'not levelled yet'
+  put('#calNote', S.cal || DEMO ? '' : 'not levelled yet')
 
   const w = W[wpi]
   if (w && live.lat != null) {
     const d = hav(live.lat, live.lon, w.lat, w.lon),
       b = brg(live.lat, live.lon, w.lat, w.lon)
-    $('#navDist').textContent = fmtDist(d)
-    $('#navSub').textContent = `${w.n}, bearing ${Math.round(b)}° ${card(b)} (straight line)`
+    put('#navDist', fmtDist(d))
+    put('#navSub', `${w.n}, bearing ${Math.round(b)}° ${card(b)} (straight line)`)
   } else if (w) {
-    $('#navDist').textContent = w.n
-    $('#navSub').textContent = 'Waiting for GPS'
+    put('#navDist', w.n)
+    put('#navSub', 'Waiting for GPS')
   } else {
-    $('#navDist').textContent = 'No destination'
-    $('#navSub').textContent = 'Add one under Destinations, or pin where you are'
+    put('#navDist', 'No destination')
+    put('#navSub', 'Add one under Destinations, or pin where you are')
   }
-  const ap = $('#apple'),
-    go = $('#google')
-  if (w) {
-    ap.href = `https://maps.apple.com/?daddr=${w.lat},${w.lon}&dirflg=d`
-    go.href = `https://www.google.com/maps/dir/?api=1&destination=${w.lat},${w.lon}&travelmode=driving`
-    ap.removeAttribute('disabled')
-    go.removeAttribute('disabled')
-  } else {
-    ap.removeAttribute('href')
-    go.removeAttribute('href')
-    ap.setAttribute('disabled', '')
-    go.setAttribute('disabled', '')
+  const wKey = w ? w.lat + ',' + w.lon : ''
+  if (wKey !== was.wKey) {
+    was.wKey = wKey
+    const ap = $('#apple'),
+      go = $('#google')
+    if (w) {
+      ap.href = `https://maps.apple.com/?daddr=${w.lat},${w.lon}&dirflg=d`
+      go.href = `https://www.google.com/maps/dir/?api=1&destination=${w.lat},${w.lon}&travelmode=driving`
+      ap.removeAttribute('disabled')
+      go.removeAttribute('disabled')
+    } else {
+      ap.removeAttribute('href')
+      go.removeAttribute('href')
+      ap.setAttribute('disabled', '')
+      go.setAttribute('disabled', '')
+    }
   }
-  if (curPage === 0) drawProf()
-  if (curPage === 4 && fuel) fuel.render()
-  if (curPage === 2) drawMap()
+  // only the page on screen is drawn, and nothing behind Settings or the guide
+  if (!S.solo && $('#sheet').hidden && $('#guide').hidden) {
+    const pg = S.order[curPage]
+    if (pg === 'drive') drawProf()
+    else if (pg === 'fuel' && fuel) fuel.render()
+    else if (pg === 'nav') drawMap()
+  }
 
-  const age = (Date.now() - live.lastFix) / 1000,
-    g = $('#gps')
+  const age = (Date.now() - live.lastFix) / 1000
   if (!live.lastFix) {
-    g.className = ''
+    putA('#gps', 'class', '')
   } else if (age > 10) {
-    g.className = ''
-    $('#gpsT').textContent = 'GPS lost ' + Math.round(age) + 's'
+    putA('#gps', 'class', '')
+    put('#gpsT', 'GPS lost ' + Math.round(age) + 's')
   } else {
-    g.className = live.acc <= 10 ? 'ok' : live.acc <= 30 ? 'mid' : ''
-    $('#gpsT').textContent = 'GPS ±' + Math.round(live.acc * u.small) + ' ' + u.smallL
+    putA('#gps', 'class', live.acc <= 10 ? 'ok' : live.acc <= 30 ? 'mid' : '')
+    put('#gpsT', 'GPS ±' + Math.round(live.acc * u.small) + ' ' + u.smallL)
   }
   const n = new Date()
-  $('#clock').textContent = n.getHours() + ':' + String(n.getMinutes()).padStart(2, '0')
+  put('#clock', n.getHours() + ':' + String(n.getMinutes()).padStart(2, '0'))
 }
 let lastR = 0
 ;(function loop(ts) {
@@ -851,19 +916,76 @@ let lastR = 0
   }
   requestAnimationFrame(loop)
 })(0)
-setInterval(() => LS.set('trip', T), 10000)
+// The track can run to a few hundred KB of JSON, so it is written only when the trip moved on.
+let savedAt = ''
+function saveTrip() {
+  const k = T.dist.toFixed(0) + ':' + T.moving.toFixed(0) + ':' + T.track.length
+  if (k === savedAt) return
+  savedAt = k
+  LS.set('trip', T)
+}
+setInterval(saveTrip, 15000)
 
 /* ---------- pages ---------- */
-let curPage = 0
-const track = $('#track'),
-  dots = $$('#dots button')
+const PAGES = { drive: 'Drive', trail: 'Trail', nav: 'Nav', cam: 'Cam', fuel: 'Fuel' }
+let curPage = 0,
+  dots = []
+const track = $('#track')
 const goPage = i => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' })
-dots.forEach((b, i) => (b.onclick = () => goPage(i)))
+const goTo = name => goPage(S.order.indexOf(name))
+// Lay the pages and their tabs out in the saved order, staying on the page in view.
+function applyOrder() {
+  const names = Object.keys(PAGES),
+    seen = (Array.isArray(S.order) ? S.order : []).filter(
+      (n, i, a) => names.includes(n) && a.indexOf(n) === i,
+    ),
+    showing = dots.length ? dots[curPage].dataset.p : null
+  S.order = seen.concat(names.filter(n => !seen.includes(n)))
+  const box = $('#dots')
+  box.textContent = ''
+  S.order.forEach((n, i) => {
+    track.append($('.page.' + n))
+    const b = document.createElement('button')
+    b.textContent = PAGES[n]
+    b.dataset.p = n
+    b.onclick = () => goPage(i)
+    box.append(b)
+  })
+  dots = [...box.children]
+  curPage = Math.max(0, S.order.indexOf(showing))
+  dots[curPage].classList.add('on')
+  track.scrollLeft = curPage * track.clientWidth
+  const ul = $('#orderList')
+  ul.textContent = ''
+  S.order.forEach((n, i) => {
+    const li = document.createElement('li'),
+      sp = document.createElement('span')
+    sp.textContent = `${i + 1}. ${PAGES[n]}`
+    li.append(sp)
+    ;[
+      ['Up', -1],
+      ['Down', 1],
+    ].forEach(([t, d]) => {
+      const b = document.createElement('button')
+      b.className = 'btn'
+      b.textContent = t
+      b.setAttribute('aria-label', `Move ${PAGES[n]} ${t.toLowerCase()}`)
+      b.disabled = i + d < 0 || i + d >= S.order.length
+      b.onclick = () => {
+        S.order.splice(i + d, 0, S.order.splice(i, 1)[0])
+        saveS()
+        applyOrder()
+      }
+      li.append(b)
+    })
+    ul.append(li)
+  })
+}
 track.addEventListener(
   'scroll',
   () => {
     const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth))
-    if (i !== curPage) {
+    if (i !== curPage && dots[i]) {
       curPage = i
       dots.forEach((b, j) => b.classList.toggle('on', j === i))
     }
@@ -957,6 +1079,7 @@ $('#setBtn').onclick = () => {
   $('#sheet').hidden = false
   renderWps()
   fuel.renderList()
+  offlineNote()
 }
 $('#close').onclick = () => {
   $('#sheet').hidden = true
@@ -968,9 +1091,31 @@ $('#guideBtn').onclick = () => {
 $('#guideX').onclick = () => {
   $('#guide').hidden = true
 }
-// The home-screen hint shows only in a browser tab, not once it runs from the icon.
-$('#a2hs').hidden =
-  navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
+// The home-screen reminder shows on every launch until its box is ticked.
+$('#a2hs').hidden = S.noA2hs
+$('#a2hsOff').onchange = e => {
+  S.noA2hs = e.target.checked
+  saveS()
+}
+// Whether the phone already holds what it needs to run with no signal.
+async function offlineNote() {
+  const note = $('#offNote')
+  if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) {
+    note.textContent = 'Not saved for use without signal yet. Open it once more with signal.'
+    return
+  }
+  const has = async list =>
+    (await Promise.all(list.map(u => caches.match(new URL(u, location.href).href)))).every(Boolean)
+  const app = await has(['./', 'app.js', 'app.css', 'dashcam.js', 'fuel.js', 'fuelpix.js']),
+    ocr = await has(['vendor/tesseract/worker.min.js', 'vendor/tesseract/eng.traineddata.gz'])
+  note.textContent =
+    (app
+      ? 'Saved on this phone: it runs with no signal.'
+      : 'Not fully saved for use without signal yet. Open it once more with signal.') +
+    (ocr
+      ? ' The odometer photo reader is saved too.'
+      : ' The odometer photo reader is not saved yet; it downloads a few seconds after Start.')
+}
 $('#cal').onclick = calibrate
 $('#cal2').onclick = calibrate
 
@@ -1129,12 +1274,19 @@ fuel = initFuel({
   openSheet: () => ($('#sheet').hidden = false),
   dbName: PFX + 'fuelpix',
 })
+applyOrder()
 applyS()
-const cam = initDashcam({ S, saveS, live, U, goPage })
+const cam = initDashcam({ S, saveS, live, U, goPage: () => goTo('cam') })
 if (DEMO) {
   $('#start h1').textContent = 'Dashboard demo'
   $('#start p').textContent =
     'Simulated drive with fake GPS and motion. Remove ?demo from the address for the real thing.'
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:')
+// Not on plain localhost, so a dev run never serves a stale copy; ?sw turns it on there to test.
+if (
+  'serviceWorker' in navigator &&
+  (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw'))
+)
   navigator.serviceWorker.register('sw.js').catch(() => {})
+// Ask the browser not to clear the saved app, trip and photos when storage runs short.
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {})

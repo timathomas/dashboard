@@ -646,6 +646,54 @@ footer {
 #guide {
   z-index: 6;
 }
+/* short landscape screens: tighten so the reminder and its box stay on screen */
+@media (max-height: 430px) {
+  #start h1 {
+    font-size: 30px;
+    margin-bottom: 4px;
+  }
+  #start p {
+    margin-bottom: 12px;
+  }
+  #start .a2hs {
+    margin-top: 12px;
+  }
+  #start a {
+    margin-top: 10px;
+  }
+}
+#start .a2hs label {
+  display: block;
+  margin-top: 12px;
+  color: var(--ink);
+}
+#start .a2hs input {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+  margin-right: 6px;
+}
+#orderList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#orderList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+#orderList li span {
+  flex: 1;
+}
+#orderList .btn {
+  min-width: 48px;
+}
+#orderList .btn:disabled {
+  opacity: 0.3;
+}
 .sheetIn header .btn {
   flex-shrink: 0;
 }

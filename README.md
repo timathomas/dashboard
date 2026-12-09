@@ -50,9 +50,13 @@ works with no signal after the first visit.
   a sudden jolt (2, 3 or 4 g, set in Settings) so it isn't overwritten.
   **Save this moment** does the same by hand. Each locked incident has a
   **Save to Photos** button. Audio is off by default.
+- **Page order:** Settings › Page order moves Drive, Trail, Nav, Cam and Fuel
+  into any order.
 - **In-app guide:** Settings › About › What Dashboard can do lists the
-  features. The Start screen says how to add the app to the home screen,
-  when it is open in a browser tab rather than from the icon.
+  features. Under it, a line says whether the app and the odometer photo
+  reader are saved on the phone for use with no signal.
+- **Home-screen reminder:** the Start screen says how to add the app to the
+  home screen on every launch, until "Don't remind me again" is ticked.
 - **Suggest a change:** a button in Settings that opens a new GitHub issue on
   this repo, so a change can be dictated from the phone.
 
@@ -92,8 +96,10 @@ trip and destinations are kept in the phone's local storage.
 - `web/fuelpix.js` takes, reads and stores the fill-up photos, using the
   vendored Tesseract.js in `web/vendor/tesseract/` (the one dependency; see
   the README there).
-- `web/sw.js` caches the app for offline use. Bump `CACHE` there when the
-  file list changes.
+- `web/sw.js` caches the app for offline use: every file, the page included,
+  is served from the cache first and refreshed in the background, so a push
+  shows on the second launch after it. Bump `CACHE` there when the file list
+  changes.
 - `web/manifest.webmanifest` and `web/icons/` make it installable. The icons
   are drawn from `web/icons/icon.svg`.
 - `.github/workflows/deploy-pages.yml` publishes `web/` to GitHub Pages on
