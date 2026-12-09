@@ -34,6 +34,12 @@ works with no signal after the first visit.
   cool blue, CiDR red). A mirrored mode for a windshield
   reflection.
 - **GPX export** of the trip's track.
+- **Fuel page:** log each fill-up (the Jimny's odometer in km and the fuel
+  added) for measured mpg, full tank to full tank. Alongside it, an estimated
+  mpg for the current tank from a model of speed, acceleration and climb, read
+  from GPS only and corrected by the fill-ups logged so far. Also the miles
+  the app tracked this tank, the average time from a stop to 20 mph, the share
+  of brisk starts, and average moving speed.
 - **Dashcam (Cam page):** records the road from the back camera in one-minute
   clips and keeps the last 30 (about 30 minutes, ~340 MB). **Jolt save**, on by
   default with a button to turn it off, locks the clip before, during and after
@@ -74,6 +80,8 @@ trip and destinations are kept in the phone's local storage.
 - `web/index.html` is the page; `web/app.css` holds the styles and the three
   themes; `web/app.js` holds everything else, in labelled sections, except the
   dashcam, which is `web/dashcam.js`.
+- `web/fuel.js` is the fill-up log and the fuel model; its header says how the
+  estimate is built and which of its numbers are assumed.
 - `web/sw.js` caches the app for offline use. Bump `CACHE` there when the
   file list changes.
 - `web/manifest.webmanifest` and `web/icons/` make it installable. The icons
@@ -86,6 +94,13 @@ To run it on the Mac: `python3 -m http.server 5199 -d web`, then open
 GPS only works from the Pages address.
 
 ## Limits
+
+- **The mpg estimate is a guess until tanks are logged.** The model's starting
+  values (weight, drag, engine efficiency, idle use) are assumed, not measured.
+  One factor from the fill-ups corrects it, using tanks where the app tracked
+  at least 30% of the distance and 20 km. The phone cannot read gear or revs:
+  a 1995 kei car has no OBD port for it. Slow driving that never reaches
+  10 mph between stops is left out, so walking with the phone is not counted.
 
 - iOS gives web apps no barometer, so altitude is GPS-only, typically within
   10 to 30 ft. Grade on a short climb is a rough guide.

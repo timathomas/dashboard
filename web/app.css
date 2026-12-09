@@ -795,6 +795,43 @@ input[type='checkbox'] {
   color: var(--dim);
 }
 
+/* ---------- fuel ---------- */
+.fuel {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1.3fr) minmax(0, 0.8fr) auto;
+}
+.fuel .tile:not(.sm) {
+  grid-column: span 2;
+}
+.fuel .tile:not(.sm) .v {
+  font-size: min(44cqh, 22cqw);
+}
+.fuel .sm .v {
+  font-size: min(50cqh, 28cqw);
+}
+.fuel .btn {
+  grid-column: span 4;
+}
+#fList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#fList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+#fList li div {
+  flex: 1;
+}
+#fList li small {
+  display: block;
+  color: var(--dim);
+}
+
 /* ---------- dashcam ---------- */
 .cam {
   grid-template-columns: minmax(0, 1fr);

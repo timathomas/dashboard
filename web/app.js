@@ -9,6 +9,7 @@
  */
 
 import { initDashcam } from './dashcam.js'
+import { initFuel } from './fuel.js'
 
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)]
@@ -80,7 +81,8 @@ const live = {
   lastFix: 0,
   g: null,
 }
-let altF = null,
+let fuel = null,
+  altF = null,
   altRef = null,
   last = null,
   gradeBuf = [],
@@ -181,6 +183,7 @@ function onPos(p) {
       altRef = altF
     }
   }
+  if (fuel) fuel.onFix(t, live.spd, c.altitude, c.accuracy)
   // Poor fixes (indoors, under a canopy) still update speed and altitude
   // above but are kept out of the track and trip distance.
   if (c.accuracy > 60) return
@@ -818,6 +821,7 @@ function render() {
     go.setAttribute('disabled', '')
   }
   if (curPage === 0) drawProf()
+  if (curPage === 4 && fuel) fuel.render()
   if (curPage === 2) drawMap()
 
   const age = (Date.now() - live.lastFix) / 1000,
@@ -897,6 +901,10 @@ function applyS() {
   $('#pitchWarn').value = S.pitchWarn
   $('#rollWarn').value = S.rollWarn
   buildGauge()
+  if (fuel) {
+    fuel.touch()
+    fuel.renderList()
+  }
 }
 $$('.seg button').forEach(
   b =>
@@ -947,6 +955,7 @@ $('#themeBtn').onclick = () => {
 $('#setBtn').onclick = () => {
   $('#sheet').hidden = false
   renderWps()
+  fuel.renderList()
 }
 $('#close').onclick = () => {
   $('#sheet').hidden = true
@@ -1102,6 +1111,7 @@ $('#gpx').onclick = () => {
   a.remove()
 }
 
+fuel = initFuel({ LS, S, U, openSheet: () => ($('#sheet').hidden = false) })
 applyS()
 const cam = initDashcam({ S, saveS, live, U, goPage })
 if (DEMO) {

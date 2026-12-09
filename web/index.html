@@ -159,10 +159,40 @@
               </div>
               <ul id="incList"></ul>
             </div>
+
+            <div class="page fuel">
+              <div class="tile">
+                <div class="l"><span>Measured from fill-ups</span></div>
+                <div class="v"><span id="fAvg">—</span><small class="uEcon">mpg</small></div>
+                <div class="s" id="fAvgS"></div>
+              </div>
+              <div class="tile">
+                <div class="l"><span>This tank, estimated</span></div>
+                <div class="v"><span id="fEst">—</span><small class="uEcon">mpg</small></div>
+                <div class="s" id="fEstS"></div>
+              </div>
+              <div class="tile sm">
+                <div class="l">Tracked</div>
+                <div class="v"><span id="fDist">0.0</span><small id="fDistU">mi</small></div>
+              </div>
+              <div class="tile sm">
+                <div class="l">0–20 mph</div>
+                <div class="v"><span id="fLaunch">—</span><small>s</small></div>
+              </div>
+              <div class="tile sm">
+                <div class="l">Brisk starts</div>
+                <div class="v"><span id="fBrisk">—</span><small>%</small></div>
+              </div>
+              <div class="tile sm">
+                <div class="l">Moving avg</div>
+                <div class="v"><span id="fSpd">—</span><small class="uSpd">mph</small></div>
+              </div>
+              <button class="btn primary" id="fOpen">Add a fill-up</button>
+            </div>
           </div>
           <div class="dots" id="dots">
             <button class="on">Drive</button><button>Trail</button><button>Nav</button
-            ><button>Cam</button>
+            ><button>Cam</button><button>Fuel</button>
           </div>
         </section>
       </main>
@@ -334,6 +364,25 @@
         </div>
         <p class="err" id="wpErr"></p>
         <ul id="wpList"></ul>
+        <h3 id="fuelH">Fuel</h3>
+        <div class="wpForm">
+          <input id="fOdo" type="number" inputmode="decimal" placeholder="Odometer (km)" />
+          <input id="fAmt" type="number" inputmode="decimal" placeholder="Gallons" />
+          <button class="btn" id="fAdd">Add fill-up</button>
+        </div>
+        <label class="row"
+          ><span>Filled to the top<br /><small>Untick for a partial fill</small></span
+          ><input type="checkbox" id="fFull" checked
+        /></label>
+        <p class="err" id="fErr"></p>
+        <ul id="fList"></ul>
+        <p class="note" id="fBins"></p>
+        <p class="note">
+          Enter the Jimny's odometer in km as it reads, and the <span id="fAmtL">gallons</span> on
+          the pump. Measured economy is full tank to full tank. The estimate is a model of speed,
+          acceleration and climb from GPS, corrected by your fill-ups; it is a rough guess until a
+          few tanks are logged. Gear changes can't be seen from the phone.
+        </p>
         <h3>Dashcam</h3>
         <div class="row">
           <span>Jolt sensitivity</span>
