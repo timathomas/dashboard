@@ -14,7 +14,8 @@ from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parent.parent / 'web' / 'guide'
 URL = 'http://localhost:5199/?demo'
-STYLES = ['dot', 'classic', 'numeral', 'line', 'ticks', 'bloom', 'tape']
+STYLES = ['dot', 'classic', 'numeral', 'line', 'ticks', 'bloom', 'tape',
+          'matrix', 'grid', 'morse', 'loader', 'words', 'sweep', 'dial', 'digital']
 # a tank and a half of made-up driving, so the Fuel page has numbers to show
 FUEL = """() => {
   const seg = (k) => ({t0: Date.now(), dist: 300000*k, time: 20000*k, idle: 1500*k, pos: 168e6*k,
@@ -47,10 +48,10 @@ def main():
             f = OUT / f'_{g}.png'
             pg.locator('#speedBox').screenshot(path=str(f))
             tiles.append(f)
-        ims = [Image.open(f).resize((250, 228)) for f in tiles]
-        sheet = Image.new('RGB', (1000, 456), '#10151c')
+        ims = [Image.open(f).resize((200, 182)) for f in tiles]
+        sheet = Image.new('RGB', (1000, 546), '#10151c')
         for i, im in enumerate(ims):
-            sheet.paste(im, ((i % 4) * 250, (i // 4) * 228))
+            sheet.paste(im, ((i % 5) * 200, (i // 5) * 182))
         sheet.save(OUT / 'speedo.png', optimize=True)
         for f in tiles:
             f.unlink()

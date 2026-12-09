@@ -51,6 +51,8 @@ indent (`npx prettier --no-semi --single-quote --print-width 100 --arrow-parens 
   (Tim, 2026-12-08): dark navy surfaces, cool blue text, CiDR red `#F9322B`
   for accents and alerts. Yellow only as an accent (warnings); purple only in
   special cases. The tokens live at the top of `web/app.css`.
+  The four 1980s themes (Studio, LCD, Glow, Amber) are optional extras Tim
+  asked for (2026-12-09) and keep their own colours; the default stays CiDR.
 
 ## Repo orientation
 

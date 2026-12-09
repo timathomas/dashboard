@@ -416,6 +416,48 @@ const GLAY = {
   ticks: [176, 104, 206, 234, 280],
   bloom: [166, 104, 196, 222, 284],
   tape: [126, 120, 156, 180, 286],
+  // the retro set: dot-matrix digits, a dot grid, Morse, a loading bar, words, a two-tone sweep
+  matrix: [0, 0, 186, 212, 280],
+  grid: [118, 96, 146, 170, 282],
+  morse: [72, 64, 96, 240, 282],
+  loader: [128, 110, 158, 182, 284],
+  words: [0, 0, 218, 242, 282],
+  sweep: [206, 76, 230, 254, 282],
+  // the 1980s pair: a clock-face dial with a hand, and a digital dash
+  dial: [212, 42, 232, 268, 286],
+  digital: [0, 0, 170, 262, 284],
+}
+// seven-segment digits: which of segments a to g are lit
+const SEG7 = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abfgcd']
+// 5 by 7 dot-matrix digits, a row per string
+const DOTS = [
+  '01110 10001 10011 10101 11001 10001 01110',
+  '00100 01100 00100 00100 00100 00100 01110',
+  '01110 10001 00001 00010 00100 01000 11111',
+  '11110 00001 00001 01110 00001 00001 11110',
+  '00010 00110 01010 10010 11111 00010 00010',
+  '11111 10000 11110 00001 00001 10001 01110',
+  '00110 01000 10000 11110 10001 10001 01110',
+  '11111 00001 00010 00100 01000 01000 01000',
+  '01110 10001 10001 01110 10001 10001 01110',
+  '01110 10001 10001 01111 00001 00010 01100',
+].map(d => d.split(' '))
+const MORSE = '----- .---- ..--- ...-- ....- ..... -.... --... ---.. ----.'.split(' ')
+const ONES =
+  'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(
+    ' ',
+  )
+const TENS = ' twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')
+// a whole number under 1,000 as lines of words: [forty, two], [one hundred, seven]
+function words(n) {
+  const out = []
+  if (n >= 100) out.push(ONES[Math.floor(n / 100)] + ' hundred')
+  const r = n % 100
+  if (r >= 20) {
+    out.push(TENS[Math.floor(r / 10) - 1])
+    if (r % 10) out.push(ONES[r % 10])
+  } else if (r || !out.length) out.push(ONES[r])
+  return out
 }
 const BLOOM0 = 0.22 // bloom disc size at a standstill, as a share of full
 let gLit = -1,
@@ -502,13 +544,113 @@ function buildGauge() {
       x += `<line class="gAl" x1="${tx}" y1="210" x2="${tx}" y2="235"/>`
     }
     x += '</g></g><path class="gPtr" d="M150 207l-8-12h16z"/>'
+  } else if (g === 'matrix') {
+    // the speed in dot-matrix digits on a grid of unlit dots
+    x = '<g id="gMx">'
+    for (let i = 0; i < 119; i++)
+      x += `<circle class="mx" cx="${38 + (i % 17) * 14}" cy="${58 + Math.floor(i / 17) * 14}" r="5"/>`
+    x += '</g>'
+  } else if (g === 'grid') {
+    // a hundred dots that fill row by row; the alert speed is ringed
+    const ai = hasAl ? Math.min(99, Math.round((100 * al) / max)) : -1
+    x = '<g id="gGd">'
+    for (let i = 0; i < 100; i++)
+      x += `<circle class="gd${i === ai ? ' al' : ''}" cx="${f1(26.5 + (i % 20) * 13)}" cy="${196 + Math.floor(i / 20) * 13}" r="4.2"/>`
+    x += '</g>'
+  } else if (g === 'morse') {
+    x = '<g id="gMs"></g>'
+  } else if (g === 'loader') {
+    // an old loading bar: blocks that fill left to right, fainter at the start
+    x = '<rect class="ldBox" x="24" y="190" width="252" height="56" rx="10"/><g id="gLd">'
+    for (let i = 0; i < 24; i++)
+      x += `<rect class="ld" x="${31 + i * 10}" y="197" width="7" height="42" rx="2" style="--o:${(0.35 + (0.65 * i) / 23).toFixed(2)}"/>`
+    x += '</g>'
+    if (hasAl) {
+      const ax = f1(31 + (240 * al) / max)
+      x += `<line class="gAl" x1="${ax}" y1="184" x2="${ax}" y2="252"/>`
+    }
+  } else if (g === 'words') {
+    x = '<g id="gWd"></g>'
+  } else if (g === 'sweep') {
+    // a half dial in two tones: the swept part light, the rest dark, a red hand between
+    x = '<path class="swBg" d="M40 135A110 110 0 0 1 260 135Z"/><path id="gSw" class="swFg"/>'
+    if (hasAl) {
+      const a = rad(180 - (180 * al) / max)
+      x += `<line class="gAl" x1="${f1(150 + 110 * Math.cos(a))}" y1="${f1(135 - 110 * Math.sin(a))}" x2="${f1(150 + 124 * Math.cos(a))}" y2="${f1(135 - 124 * Math.sin(a))}"/>`
+    }
+    x += '<line id="gSwN" class="swN" x1="150" y1="135" x2="40" y2="135"/><circle class="swHub" cx="150" cy="135" r="9"/>'
+  } else if (g === 'dial') {
+    // a black clock face with fine white marks and one coloured hand
+    const P = (a, rr) => [150 + rr * Math.cos(rad(a)), 128 - rr * Math.sin(rad(a))]
+    x = '<circle class="dlFace" cx="150" cy="128" r="120"/>'
+    for (let v = 0; v <= max; v += mn) {
+      const a = 225 - (270 * v) / max,
+        isM = v % mj === 0,
+        [ax, ay] = P(a, 111),
+        [bx, by] = P(a, isM ? 97 : 104)
+      x += `<line class="dlT${isM ? ' mj' : ''}" x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}"/>`
+      if (isM) {
+        const [tx, ty] = P(a, 81)
+        x += `<text class="dlN" x="${f1(tx)}" y="${f1(ty)}">${v}</text>`
+      }
+    }
+    if (hasAl) {
+      const [ax, ay] = P(225 - (270 * al) / max, 111)
+      x += `<circle class="dlAl" cx="${f1(ax)}" cy="${f1(ay)}" r="4"/>`
+    }
+    const [hx, hy] = P(225, 96),
+      [qx, qy] = P(45, 20)
+    x += `<g id="gDl" class="dlHand"><line x1="${f1(qx)}" y1="${f1(qy)}" x2="${f1(hx)}" y2="${f1(hy)}"/><circle cx="150" cy="128" r="8"/></g>`
+  } else if (g === 'digital') {
+    // a digital dash: slanted seven-segment figures over a rising bar of blocks
+    const w = 54,
+      h = 100,
+      t = 12,
+      y = 40
+    x = '<g id="gDg"><g transform="skewX(-7) translate(11 0)">'
+    for (let d = 0; d < 3; d++) {
+      const x0 = 51 + d * 72,
+        R = (a, b, c, e) => `<rect class="sg" x="${f1(a)}" y="${f1(b)}" width="${f1(c)}" height="${f1(e)}" rx="3"/>`
+      x +=
+        R(x0 + t * 0.7, y, w - t * 1.4, t) + // a
+        R(x0 + w - t, y + t * 0.7, t, h / 2 - t) + // b
+        R(x0 + w - t, y + h / 2 + t * 0.3, t, h / 2 - t) + // c
+        R(x0 + t * 0.7, y + h - t, w - t * 1.4, t) + // d
+        R(x0, y + h / 2 + t * 0.3, t, h / 2 - t) + // e
+        R(x0, y + t * 0.7, t, h / 2 - t) + // f
+        R(x0 + t * 0.7, y + h / 2 - t / 2, w - t * 1.4, t) // g
+    }
+    x += '</g><g>'
+    const ai = hasAl ? Math.round((20 * al) / max) : 99
+    for (let i = 0; i < 20; i++) {
+      const bh = 14 + i * 1.7
+      x += `<rect class="sb${i >= ai ? ' hot' : ''}" x="${31 + i * 12}" y="${f1(238 - bh)}" width="8" height="${f1(bh)}" rx="1.5"/>`
+    }
+    x += '</g></g>'
   }
   $('#ticks').innerHTML = s
   $('#gfx').innerHTML = x
   gLit = -1
   gLast = ''
   gStyle = g
-  gNode = $({ classic: '#arcFg', dot: '#gDot', line: '#gLine', bloom: '#gBloom', tape: '#gTape', ticks: '#gTicks' }[g] || '#gauge')
+  gNode = $(
+    {
+      classic: '#arcFg',
+      dot: '#gDot',
+      line: '#gLine',
+      bloom: '#gBloom',
+      tape: '#gTape',
+      ticks: '#gTicks',
+      matrix: '#gMx',
+      grid: '#gGd',
+      morse: '#gMs',
+      loader: '#gLd',
+      words: '#gWd',
+      sweep: '#gSw',
+      dial: '#gDl',
+      digital: '#gDg',
+    }[g] || '#gauge',
+  )
   drawGauge(live.spd * U().spd)
 }
 function drawGauge(v) {
@@ -516,6 +658,87 @@ function drawGauge(v) {
     f = Math.max(0, Math.min(1, v / max)),
     g = gStyle
   if (g === 'numeral') return
+  if (g === 'grid' || g === 'loader') {
+    const n = Math.round(f * (g === 'grid' ? 100 : 24))
+    if (n === gLit) return
+    gLit = n
+    ;[...gNode.children].forEach((t, i) => {
+      t.classList.toggle('on', i < n)
+      t.classList.toggle('cur', i === n - 1)
+    })
+    return
+  }
+  if (g === 'matrix' || g === 'morse' || g === 'words') {
+    const n = Math.min(999, Math.round(v))
+    if (n === gLit) return
+    gLit = n
+    const ds = String(n)
+    if (g === 'matrix') {
+      // digits are 5 dots wide with a 1-dot gap, centred on the 17-dot grid
+      const off = Math.floor((17 - (ds.length * 6 - 1)) / 2),
+        kids = gNode.children
+      for (let i = 0; i < 119; i++) {
+        const c = (i % 17) - off,
+          d = Math.floor(c / 6)
+        kids[i].classList.toggle(
+          'on',
+          c >= 0 && d < ds.length && c % 6 < 5 && DOTS[ds[d]][Math.floor(i / 17)][c % 6] === '1',
+        )
+      }
+    } else if (g === 'morse') {
+      // one row per digit: a dot is 12 wide, a dash 34, with 8 between
+      let s = ''
+      ;[...ds].forEach((d, r) => {
+        const code = MORSE[d]
+        let x = 150 - ([...code].reduce((a, c) => a + (c === '-' ? 34 : 12), 0) + 32) / 2
+        for (const c of code) {
+          const w = c === '-' ? 34 : 12
+          s += `<rect class="ms" x="${x.toFixed(1)}" y="${122 + r * 30}" width="${w}" height="12" rx="6"/>`
+          x += w + 8
+        }
+      })
+      gNode.innerHTML = s
+    } else {
+      const ls = words(n),
+        size = Math.min(58, 280 / (Math.max(...ls.map(l => l.length)) * 0.56)),
+        top = 112 - ((ls.length - 1) * size) / 2
+      gNode.innerHTML = ls
+        .map(
+          (l, i) =>
+            `<text class="wd${i ? '' : ' b'}" x="150" y="${(top + i * size * 1.02).toFixed(1)}" style="font-size:${size.toFixed(1)}px">${l}</text>`,
+        )
+        .join('')
+    }
+    return
+  }
+  if (g === 'sweep') {
+    const a = rad(180 - 180 * f),
+      ex = (150 + 110 * Math.cos(a)).toFixed(1),
+      ey = (135 - 110 * Math.sin(a)).toFixed(1),
+      val = ex + ' ' + ey
+    if (val === gLast) return
+    gLast = val
+    gNode.setAttribute('d', `M150 135L40 135A110 110 0 0 1 ${val}Z`)
+    const nd = $('#gSwN')
+    nd.setAttribute('x2', ex)
+    nd.setAttribute('y2', ey)
+    return
+  }
+  if (g === 'digital') {
+    const n = Math.min(999, Math.round(v)),
+      bars = Math.round(f * 20),
+      key = n * 100 + bars
+    if (key === gLit) return
+    gLit = key
+    const ds = String(n).padStart(3, ' '),
+      segs = gNode.children[0].children
+    for (let i = 0; i < 21; i++) {
+      const c = ds[Math.floor(i / 7)]
+      segs[i].classList.toggle('on', c !== ' ' && SEG7[c].includes('abcdefg'[i % 7]))
+    }
+    ;[...gNode.children[1].children].forEach((b, i) => b.classList.toggle('on', i < bars))
+    return
+  }
   if (g === 'ticks') {
     const n = Math.round(f * 60)
     if (n === gLit) return
@@ -527,7 +750,7 @@ function drawGauge(v) {
     return
   }
   const val =
-    g === 'dot'
+    g === 'dot' || g === 'dial'
       ? `rotate(${(270 * f).toFixed(1)}deg)`
       : g === 'bloom'
         ? `scale(${(BLOOM0 + (1 - BLOOM0) * f).toFixed(3)})`
@@ -1071,6 +1294,7 @@ $('#speedBox').onclick = () => {
   applyS()
 }
 $('#themeBtn').onclick = () => {
+  // the moon steps through the three everyday themes; from a 1980s look it goes back to dark
   const t = ['dark', 'light', 'red']
   S.theme = t[(t.indexOf(S.theme) + 1) % 3]
   saveS()

@@ -14,12 +14,17 @@ works with no signal after the first visit.
 - **Speed dial:** mph, with km/h underneath to check against the Jimny's own
   speedo. Tap the dial to swap them. A red tick marks the speed alert, with an
   optional beep.
-- **Speedometer styles:** seven to pick from in Settings. Dot (the app icon:
-  one arc with a red dot riding it, the default), Classic (the original dial
-  with ticks and numbers), Numeral (the number alone), Line (a bar that
-  fills), Ticks (a ring of marks that light up), Bloom (a disc that grows
-  with speed) and Tape (a ruler sliding under a pointer). Each marks the
-  speed alert in red.
+- **Speedometer styles:** fifteen to pick from in Settings.
+  - Minimal: Dot (the app icon: one arc with a red dot riding it, the
+    default), Classic (the original dial with ticks and numbers), Numeral,
+    Line, Ticks, Bloom and Tape.
+  - Retro, after the Void Widgets app's dot-matrix and Morse look: Matrix
+    (dot-matrix digits), Grid (a hundred dots that fill), Morse, Loader (an
+    old loading bar), Words (the speed spelled out) and Sweep (a two-tone
+    half dial).
+  - 1980s: Dial (a black clock face with one coloured hand) and Digital
+    (slanted seven-segment figures over a rising bar).
+  Each marks the speed alert in red.
 - **Speedometer only:** a setting that hides the pages so the dial fills the
   screen.
 - **Drive page:** altitude with its accuracy, heading (GPS course when moving,
@@ -31,7 +36,9 @@ works with no signal after the first visit.
   straight-line distance and bearing to a destination, and one tap to hand the
   destination to Apple Maps or Google Maps for turn-by-turn.
 - **Themes:** dark, light, and red for night, in the CiDR Lab palette (navy,
-  cool blue, CiDR red). A mirrored mode for a windshield
+  cool blue, CiDR red). Four optional 1980s looks sit beside them: Studio
+  (warm grey with an orange accent), LCD (grey-green with dark figures), Glow
+  (blue-green on black) and Amber (instrument lighting at night). A mirrored mode for a windshield
   reflection.
 - **GPX export** of the trip's track.
 - **Fuel page:** log each fill-up (the Jimny's odometer in km and the fuel
