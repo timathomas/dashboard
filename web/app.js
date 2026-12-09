@@ -34,6 +34,8 @@ const LS = {
 const DEF = {
   units: 'imp',
   theme: 'dark',
+  gauge: 'dot',
+  solo: false,
   alertMs: 29.06,
   beep: false,
   gmaxImp: 80,
@@ -375,36 +377,126 @@ function runDemo() {
 function arcPt(ang, r) {
   return [150 + r * Math.cos(rad(ang)), 150 - r * Math.sin(rad(ang))]
 }
+// Speedometer styles. Per style: y and size of the big number, then y of the unit, the second
+// speed and the max. 'classic' is the original dial; the rest draw into #gfx.
+const GLAY = {
+  dot: [176, 104, 206, 234, 280],
+  classic: [176, 104, 206, 234, 280],
+  numeral: [184, 150, 220, 246, 280],
+  line: [150, 120, 182, 208, 284],
+  ticks: [176, 104, 206, 234, 280],
+  bloom: [166, 104, 196, 222, 284],
+  tape: [126, 120, 156, 180, 286],
+}
+const BLOOM0 = 0.22 // bloom disc size at a standstill, as a share of full
+let gLit = -1,
+  tapePx = 4
 function buildGauge() {
-  const max = gMax(),
+  const g = GLAY[S.gauge] ? S.gauge : 'dot',
+    L = GLAY[g],
+    max = gMax(),
     r = 122,
+    f1 = n => n.toFixed(1),
     [x0, y0] = arcPt(225, r),
     [x1, y1] = arcPt(-45, r)
-  const d = `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 1 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`
+  const d = `M${f1(x0)} ${f1(y0)} A${r} ${r} 0 1 1 ${f1(x1)} ${f1(y1)}`
+  $('#gauge').dataset.g = g
+  $('#spd').setAttribute('y', L[0])
+  $('#spd').style.fontSize = L[1] + 'px'
+  $('#spdU').setAttribute('y', L[2])
+  $('#spd2').setAttribute('y', L[3])
+  $('#maxT').setAttribute('y', L[4])
   $('#arcBg').setAttribute('d', d)
   $('#arcFg').setAttribute('d', d)
   const mj = S.units === 'imp' ? 10 : 20,
-    mn = mj / 2
-  let s = ''
-  for (let v = 0; v <= max; v += mn) {
-    const a = 225 - (270 * v) / max,
-      isM = v % mj === 0,
-      [ax, ay] = arcPt(a, r - 12),
-      [bx, by] = arcPt(a, r - (isM ? 28 : 20))
-    s += `<line class="tick${isM ? ' mj' : ''}" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"/>`
-    if (isM) {
-      const [tx, ty] = arcPt(a, r - 44)
-      s += `<text class="tl" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${v}</text>`
+    mn = mj / 2,
+    al = S.alertMs * U().spd,
+    hasAl = al > 0 && al <= max,
+    radial = (a, ra, rb, cls) => {
+      const [ax, ay] = arcPt(a, ra),
+        [bx, by] = arcPt(a, rb)
+      return `<line class="${cls}" x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}"/>`
     }
-  }
-  const al = S.alertMs * U().spd
-  if (al > 0 && al <= max) {
-    const a = 225 - (270 * al) / max,
-      [ax, ay] = arcPt(a, r + 9),
-      [bx, by] = arcPt(a, r - 9)
-    s += `<line class="tick al" x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}"/>`
+  let s = '',
+    x = ''
+  if (g === 'classic') {
+    for (let v = 0; v <= max; v += mn) {
+      const a = 225 - (270 * v) / max,
+        isM = v % mj === 0
+      s += radial(a, r - 12, r - (isM ? 28 : 20), 'tick' + (isM ? ' mj' : ''))
+      if (isM) {
+        const [tx, ty] = arcPt(a, r - 44)
+        s += `<text class="tl" x="${f1(tx)}" y="${f1(ty)}">${v}</text>`
+      }
+    }
+    if (hasAl) s += radial(225 - (270 * al) / max, r + 9, r - 9, 'tick al')
+  } else if (g === 'dot') {
+    // the app icon: one arc, and a red dot riding it at the current speed
+    x = `<path class="gArc" d="${d}"/>`
+    if (hasAl) x += radial(225 - (270 * al) / max, r + 12, r + 22, 'gAl')
+    x += `<circle id="gDot" class="gDot" cx="${f1(x0)}" cy="${f1(y0)}" r="13"/>`
+  } else if (g === 'line') {
+    x = `<path class="gLineBg" d="M30 246H270"/><path id="gLine" class="gLine" pathLength="1000" stroke-dasharray="0 1000" d="M30 246H270"/>`
+    if (hasAl) {
+      const ax = f1(30 + (240 * al) / max)
+      x += `<line class="gAl" x1="${ax}" y1="234" x2="${ax}" y2="258"/>`
+    }
+  } else if (g === 'ticks') {
+    x = '<g id="gTicks">'
+    for (let i = 0; i <= 60; i++) x += radial(225 - 4.5 * i, r - 16, r + 4, 'gT')
+    x += '</g>'
+    if (hasAl) {
+      const [ax, ay] = arcPt(225 - (270 * al) / max, r + 14)
+      x += `<circle class="gAlDot" cx="${f1(ax)}" cy="${f1(ay)}" r="4"/>`
+    }
+  } else if (g === 'bloom') {
+    // a disc that grows with speed inside a ring marking the dial maximum
+    x = `<circle class="gRing" cx="150" cy="134" r="124"/>`
+    if (hasAl)
+      x += `<circle class="gRing al" cx="150" cy="134" r="${f1(124 * (BLOOM0 + ((1 - BLOOM0) * al) / max))}"/>`
+    x += `<circle id="gBloom" class="gBloom" cx="150" cy="134" r="124"/>`
+  } else if (g === 'tape') {
+    // a ruler that slides under a fixed pointer, like the heading tape
+    tapePx = 40 / mj
+    x = '<g mask="url(#tapeMask)"><g id="gTape" class="gTape">'
+    for (let v = 0; v <= max; v += mn) {
+      const tx = f1(150 + v * tapePx),
+        isM = v % mj === 0
+      x += `<line class="tick${isM ? ' mj' : ''}" x1="${tx}" y1="212" x2="${tx}" y2="${isM ? 231 : 223}"/>`
+      if (isM) x += `<text class="tl" x="${tx}" y="250">${v}</text>`
+    }
+    if (hasAl) {
+      const tx = f1(150 + al * tapePx)
+      x += `<line class="gAl" x1="${tx}" y1="210" x2="${tx}" y2="235"/>`
+    }
+    x += '</g></g><path class="gPtr" d="M150 207l-8-12h16z"/>'
   }
   $('#ticks').innerHTML = s
+  $('#gfx').innerHTML = x
+  gLit = -1
+  drawGauge(live.spd * U().spd)
+}
+function drawGauge(v) {
+  const max = gMax(),
+    f = Math.max(0, Math.min(1, v / max)),
+    g = $('#gauge').dataset.g,
+    dash = `${(f * 1000).toFixed(1)} 1000`
+  if (g === 'classic') $('#arcFg').setAttribute('stroke-dasharray', dash)
+  else if (g === 'dot') $('#gDot').style.transform = `rotate(${(270 * f).toFixed(1)}deg)`
+  else if (g === 'line') $('#gLine').setAttribute('stroke-dasharray', dash)
+  else if (g === 'bloom')
+    $('#gBloom').style.transform = `scale(${(BLOOM0 + (1 - BLOOM0) * f).toFixed(3)})`
+  else if (g === 'tape')
+    $('#gTape').style.transform = `translateX(${(-f * max * tapePx).toFixed(1)}px)`
+  else if (g === 'ticks') {
+    const n = Math.round(f * 60)
+    if (n === gLit) return
+    gLit = n
+    ;[...$('#gTicks').children].forEach((t, i) => {
+      t.classList.toggle('on', i < n)
+      t.classList.toggle('cur', i === n)
+    })
+  }
 }
 
 /* ---------- drawing ---------- */
@@ -646,7 +738,7 @@ function render() {
   $('#spd').textContent = Math.round(v)
   $('#spdU').textContent = u.spdL
   $('#spd2').textContent = Math.round(live.spd * u.spd2) + ' ' + u.spd2L
-  $('#arcFg').setAttribute('stroke-dasharray', `${(Math.min(1, v / max) * 1000).toFixed(1)} 1000`)
+  drawGauge(v)
   $('#maxT').textContent = 'max ' + Math.round(T.max * u.spd)
   const over = S.alertMs > 0 && live.spd > S.alertMs
   document.body.classList.toggle('over', over)
@@ -786,6 +878,7 @@ addEventListener('resize', () => {
 function applyS() {
   document.documentElement.dataset.theme = S.theme
   document.body.classList.toggle('mirror', S.mirror)
+  document.body.classList.toggle('solo', S.solo)
   $$('.seg').forEach(sg =>
     $$(`.seg[data-k=${sg.dataset.k}] button`).forEach(b =>
       b.classList.toggle('on', S[sg.dataset.k] === b.dataset.v),
@@ -798,7 +891,7 @@ function applyS() {
   $('#tripU').textContent = u.distL
   $('#alert').value = Math.round(S.alertMs * u.spd)
   $('#gmax').value = gMax()
-  ;['mirror', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+  ;['mirror', 'solo', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
     k => ($('#' + k).checked = !!S[k]),
   )
   $('#pitchWarn').value = S.pitchWarn
@@ -813,7 +906,7 @@ $$('.seg button').forEach(
       applyS()
     }),
 )
-;['mirror', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+;['mirror', 'solo', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
   k =>
     ($('#' + k).onchange = e => {
       S[k] = e.target.checked

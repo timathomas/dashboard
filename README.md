@@ -14,6 +14,14 @@ works with no signal after the first visit.
 - **Speed dial:** mph, with km/h underneath to check against the Jimny's own
   speedo. Tap the dial to swap them. A red tick marks the speed alert, with an
   optional beep.
+- **Speedometer styles:** seven to pick from in Settings. Dot (the app icon:
+  one arc with a red dot riding it, the default), Classic (the original dial
+  with ticks and numbers), Numeral (the number alone), Line (a bar that
+  fills), Ticks (a ring of marks that light up), Bloom (a disc that grows
+  with speed) and Tape (a ruler sliding under a pointer). Each marks the
+  speed alert in red.
+- **Speedometer only:** a setting that hides the pages so the dial fills the
+  screen.
 - **Drive page:** altitude with its accuracy, heading (GPS course when moving,
   compass when stopped), the trip's elevation profile, trip distance, moving
   time, average speed, and grade.

@@ -29,6 +29,18 @@
             <path id="arcBg" class="arcbg" />
             <path id="arcFg" class="arcfg" pathLength="1000" stroke-dasharray="0 1000" />
             <g id="ticks"></g>
+            <defs>
+              <linearGradient id="tapeFade">
+                <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                <stop offset="0.3" stop-color="#fff" />
+                <stop offset="0.7" stop-color="#fff" />
+                <stop offset="1" stop-color="#fff" stop-opacity="0" />
+              </linearGradient>
+              <mask id="tapeMask" maskUnits="userSpaceOnUse" x="0" y="190" width="300" height="80">
+                <rect x="0" y="190" width="300" height="80" fill="url(#tapeFade)" />
+              </mask>
+            </defs>
+            <g id="gfx"></g>
             <text id="spd" x="150" y="176">0</text>
             <text id="spdU" class="unit" x="150" y="206">mph</text>
             <text id="spd2" class="sec" x="150" y="234">0 km/h</text>
@@ -218,6 +230,70 @@
         <label class="row"
           ><span>Map north-up (off = heading-up)</span><input type="checkbox" id="northUp"
         /></label>
+        <label class="row"
+          ><span>Show only the speedometer</span><input type="checkbox" id="solo"
+        /></label>
+        <h3>Speedometer style</h3>
+        <div class="seg styles" data-k="gauge">
+          <button data-v="dot">
+            <svg viewBox="0 0 44 32">
+              <path d="M13.5 26.5A12 12 0 1 1 30.5 26.5" />
+              <circle class="a" cx="29.7" cy="8.8" r="3.6" />
+            </svg>
+            Dot
+          </button>
+          <button data-v="classic">
+            <svg viewBox="0 0 44 32">
+              <path class="f" stroke-width="4" d="M13.5 26.5A12 12 0 1 1 30.5 26.5" />
+              <path stroke-width="4" d="M13.5 26.5A12 12 0 0 1 22 6" />
+            </svg>
+            Classic
+          </button>
+          <button data-v="numeral">
+            <svg viewBox="0 0 44 32"><text x="22" y="24" font-size="23">45</text></svg>
+            Numeral
+          </button>
+          <button data-v="line">
+            <svg viewBox="0 0 44 32">
+              <text x="22" y="17" font-size="15">45</text>
+              <path class="f" d="M6 26H38" />
+              <path d="M6 26H24" />
+            </svg>
+            Line
+          </button>
+          <button data-v="ticks">
+            <svg viewBox="0 0 44 32">
+              <path
+                class="f"
+                stroke-width="5"
+                stroke-linecap="butt"
+                stroke-dasharray="1.4 2.6"
+                d="M13.5 26.5A12 12 0 1 1 30.5 26.5"
+              />
+              <path
+                stroke-width="5"
+                stroke-linecap="butt"
+                stroke-dasharray="1.4 2.6"
+                d="M13.5 26.5A12 12 0 0 1 22 6"
+              />
+            </svg>
+            Ticks
+          </button>
+          <button data-v="bloom">
+            <svg viewBox="0 0 44 32">
+              <circle class="f" stroke-width="1.2" cx="22" cy="16" r="14" />
+              <circle class="b" cx="22" cy="16" r="9" />
+            </svg>
+            Bloom
+          </button>
+          <button data-v="tape">
+            <svg viewBox="0 0 44 32">
+              <path class="f" stroke-width="1.6" d="M5 16v6M11 16v10M17 16v6M23 16v10M29 16v6M35 16v10M41 16v6" />
+              <path class="a" d="M23 13l-4-7h8z" />
+            </svg>
+            Tape
+          </button>
+        </div>
         <h3>Speed</h3>
         <label class="row"
           ><span>Alert above (<span class="uSpd">mph</span>, 0 = off)</span
