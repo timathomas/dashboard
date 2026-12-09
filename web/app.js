@@ -871,7 +871,7 @@ track.addEventListener(
   { passive: true },
 )
 addEventListener('keydown', e => {
-  if (!$('#sheet').hidden) return
+  if (!$('#sheet').hidden || !$('#guide').hidden) return
   if (e.key === 'ArrowRight') goPage(Math.min(dots.length - 1, curPage + 1))
   if (e.key === 'ArrowLeft') goPage(Math.max(0, curPage - 1))
 })
@@ -961,6 +961,16 @@ $('#setBtn').onclick = () => {
 $('#close').onclick = () => {
   $('#sheet').hidden = true
 }
+$('#guideBtn').onclick = () => {
+  $('#guide').hidden = false
+  $('#guide').scrollTop = 0
+}
+$('#guideX').onclick = () => {
+  $('#guide').hidden = true
+}
+// The home-screen hint shows only in a browser tab, not once it runs from the icon.
+$('#a2hs').hidden =
+  navigator.standalone === true || matchMedia('(display-mode: standalone)').matches
 $('#cal').onclick = calibrate
 $('#cal2').onclick = calibrate
 

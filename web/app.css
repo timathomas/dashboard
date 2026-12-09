@@ -626,6 +626,33 @@ footer {
   margin-top: 16px;
   color: var(--dim);
 }
+#start .a2hs {
+  margin: 26px auto 0;
+  font-size: 15px;
+}
+#start .a2hs b {
+  color: var(--ink);
+}
+#start .a2hs svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#guide {
+  z-index: 6;
+}
+.sheetIn header .btn {
+  flex-shrink: 0;
+}
+.guide p {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
 .sheetIn {
   max-width: 640px;
   margin: 0 auto;

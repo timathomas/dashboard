@@ -231,6 +231,14 @@
         </p>
         <button class="btn primary" id="go">Start</button>
         <a href="?demo">Run the demo drive</a>
+        <p class="a2hs" id="a2hs" hidden>
+          <b>Keep it on your home screen:</b> in Safari, tap Share
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1" />
+          </svg>
+          then <b>Add to Home Screen</b>. It then opens full screen, like an app, and works with
+          no signal.
+        </p>
       </div>
     </div>
 
@@ -422,6 +430,10 @@
           Speed, heading and altitude come from GPS; the dial ignores drift under about 1 mph. GPS
           altitude is typically within 10–30 ft, so grade is a rough guide on short climbs.
         </p>
+        <h3>About</h3>
+        <div class="tripBtns">
+          <button class="btn" id="guideBtn">What Dashboard can do</button>
+        </div>
         <h3>Change this app</h3>
         <div class="tripBtns">
           <a
@@ -434,6 +446,79 @@
         </div>
         <p class="note">
           Opens a new GitHub issue on timathomas/dashboard. Dictate the change there.
+        </p>
+      </div>
+    </div>
+    <div class="overlay" id="guide" hidden>
+      <div class="sheetIn guide">
+        <header>
+          <h2>Guide</h2>
+          <button class="btn primary" id="guideX">Done</button>
+        </header>
+        <h3>Speedometer</h3>
+        <p>
+          GPS speed in mph, with km/h underneath to check against the Jimny's own speedo. Tap the
+          dial to swap the two. Set a speed alert in Settings: it is marked in red and the number
+          turns red past it, with an optional beep.
+        </p>
+        <p>
+          <b>Seven styles</b> under Settings › Speedometer style: Dot, Classic, Numeral, Line,
+          Ticks, Bloom and Tape. <b>Show only the speedometer</b> hides everything else so the dial
+          fills the screen.
+        </p>
+        <h3>Pages</h3>
+        <p>Swipe, or tap the names under the tiles.</p>
+        <p>
+          <b>Drive:</b> altitude, heading, the trip's elevation profile, distance, moving time,
+          average speed and grade.
+        </p>
+        <p>
+          <b>Trail:</b> pitch and roll with warning angles, climb and drop totals. Park on flat
+          ground and tap Set level once the phone is in its mount.
+        </p>
+        <p>
+          <b>Nav:</b> a breadcrumb trail of where you have been, pinned spots, and the straight-line
+          distance and bearing to a destination. One tap hands the destination to Apple Maps or
+          Google Maps for turn-by-turn. Add destinations in Settings.
+        </p>
+        <p>
+          <b>Cam:</b> a dashcam using the back camera. It keeps the last 30 minutes in one-minute
+          clips. Jolt save locks the clip around a sudden jolt so it is not overwritten, and Save
+          this moment does the same by hand. Locked clips can be saved to Photos. It records only
+          while Dashboard is on screen.
+        </p>
+        <p>
+          <b>Fuel:</b> measured mpg from your fill-ups, an estimated mpg for the current tank, and
+          how you have been driving: time from a stop to 20 mph, brisk starts and average moving
+          speed.
+        </p>
+        <h3>Logging a fill-up</h3>
+        <p>
+          On the Fuel page tap Add a fill-up. Enter the Jimny's odometer in km and the gallons from
+          the pump, or photograph them: the odometer is read from its photo for you to check, and
+          the pump photo is shown to type from. Measured mpg needs two full fill-ups. The estimate
+          is a rough guess until a few tanks are logged.
+        </p>
+        <h3>Display</h3>
+        <p>
+          Dark, light and night-red themes: the moon button cycles them. Units switch between mph,
+          feet and miles and km/h, metres and km. Mirror mode flips the screen for a windshield
+          reflection.
+        </p>
+        <h3>Trip</h3>
+        <p>
+          The trip keeps running between launches until you reset it in Settings. Export track
+          saves it as a GPX file.
+        </p>
+        <h3>Good to know</h3>
+        <p>
+          Everything stays on the phone. It works with no signal once it has been opened with one.
+          The screen stays on while Dashboard is open. Speed, altitude and heading come from GPS,
+          so they need a view of the sky.
+        </p>
+        <p>
+          To change something, use Suggest a change in Settings. To try it without driving, add
+          <b>?demo</b> to the address.
         </p>
       </div>
     </div>

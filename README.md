@@ -50,6 +50,9 @@ works with no signal after the first visit.
   a sudden jolt (2, 3 or 4 g, set in Settings) so it isn't overwritten.
   **Save this moment** does the same by hand. Each locked incident has a
   **Save to Photos** button. Audio is off by default.
+- **In-app guide:** Settings › About › What Dashboard can do lists the
+  features. The Start screen says how to add the app to the home screen,
+  when it is open in a browser tab rather than from the icon.
 - **Suggest a change:** a button in Settings that opens a new GitHub issue on
   this repo, so a change can be dictated from the phone.
 
