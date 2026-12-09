@@ -227,6 +227,7 @@
           The screen stays on while Dashboard is open.
         </p>
         <button class="btn primary" id="go">Start</button>
+        <label class="vehPick">Vehicle <select id="vehStart"></select></label>
         <a href="?demo">Try it with a pretend drive</a>
         <div class="a2hs" id="a2hs" hidden>
           <svg class="appIco" viewBox="0 0 512 512" aria-hidden="true">
@@ -250,6 +251,22 @@
           <h2>Settings</h2>
           <button class="btn primary" id="close">Done</button>
         </header>
+        <h3>Vehicle</h3>
+        <label class="row"><span>Driving now</span><select id="vehSel"></select></label>
+        <div class="wpForm veh">
+          <input id="vehName" placeholder="Name, such as Truck" autocomplete="off" maxlength="30" />
+          <button class="btn" id="vehAdd">Add as a new vehicle</button>
+          <button class="btn" id="vehRen">Rename this one</button>
+        </div>
+        <p class="err" id="vehErr"></p>
+        <div class="tripBtns">
+          <button class="btn danger" id="vehRm">Remove this vehicle</button>
+        </div>
+        <p class="note">
+          Each vehicle keeps its own settings, level setting, trip and fuel log, so you can set
+          Dashboard up once for each car you drive. Destinations are shared between them. Choosing
+          another vehicle restarts Dashboard.
+        </p>
         <h3>Display</h3>
         <div class="row">
           <span>Units</span>
@@ -398,6 +415,23 @@
             </svg>
             Digital
           </button>
+        </div>
+        <h3>Style of each gauge</h3>
+        <p class="note">
+          Choose a look for each gauge. <b>Match the speedometer</b> makes a gauge follow whichever
+          speedometer you pick: dot-matrix figures with Matrix, Grid and Morse, digital figures with
+          Digital and Loader, thin figures with Dial, Words and Line, and plain figures with the
+          rest. Or pick a look yourself to mix and match.
+        </p>
+        <div id="tileSel">
+          <label class="row"><span>Speedometer</span><select id="gaugeSel"><option value="dot">Dot</option><option value="classic">Classic</option><option value="numeral">Numeral</option><option value="line">Line</option><option value="ticks">Ticks</option><option value="bloom">Bloom</option><option value="tape">Tape</option><option value="matrix">Matrix</option><option value="grid">Grid</option><option value="morse">Morse</option><option value="loader">Loader</option><option value="words">Words</option><option value="sweep">Sweep</option><option value="dial">Dial</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Altitude</span><select data-t="alt"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Heading</span><select data-t="hdg"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Trip, time and average speed</span><select data-t="trip"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Grade, climb and drop</span><select data-t="grade"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Pitch and roll</span><select data-t="tilt"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Fuel page</span><select data-t="fuel"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Elevation chart</span><select data-t="prof"><option value="match">Match the speedometer</option><option value="plain">Smooth</option><option value="matrix">Dots</option><option value="digital">Bars</option></select></label>
         </div>
         <h3>Speed</h3>
         <label class="row"
@@ -727,6 +761,18 @@
           </figcaption>
         </figure>
 
+        <h3>Making the gauges match</h3>
+        <p>
+          The other gauges can take on the look of the speedometer. Choose the Matrix speedometer
+          and the figures on every page turn to dot matrix; choose Digital and they become digital
+          figures, like a 1980s dashboard. This happens by itself.
+        </p>
+        <p>
+          To mix and match, open Settings and find <b>Style of each gauge</b>. Each gauge has its
+          own menu: leave it on <b>Match the speedometer</b>, or choose Plain, Thin, Dot matrix or
+          Digital for that gauge alone.
+        </p>
+
         <h3>Changing the order of the pages</h3>
         <figure>
           <img src="guide/order.png" alt="The Order of the pages list in Settings" loading="lazy" width="1328" height="708" />
@@ -769,6 +815,14 @@
         <p>
           A trip keeps counting, even if you close the app, until you tap <b>Reset trip</b> in
           Settings. <b>Export track</b> saves the route as a GPX file that mapping apps can open.
+        </p>
+
+        <h3>More than one vehicle</h3>
+        <p>
+          If you use Dashboard in more than one vehicle, set each one up under <b>Vehicle</b> at the
+          top of Settings. Type a name and tap <b>Add as a new vehicle</b>. Each vehicle keeps its
+          own settings, level setting, trip and fuel log. Pick the one you are driving on the Start
+          screen or in Settings.
         </p>
 
         <h3>Using it with no signal</h3>

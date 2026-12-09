@@ -25,6 +25,15 @@ works with no signal after the first visit.
   - 1980s: Dial (a black clock face with one coloured hand) and Digital
     (slanted seven-segment figures over a rising bar).
   Each marks the speed alert in red.
+- **Matching gauges:** the figures on the other tiles follow the speedometer:
+  dot matrix with Matrix, Grid and Morse; seven-segment digital with Digital
+  and Loader; thin with Dial, Words and Line; plain with the rest. The
+  elevation chart follows too, as dots or bars. Settings › Style of each
+  gauge has a menu per gauge to override this and mix looks.
+- **Vehicles:** Settings › Vehicle adds, renames and removes vehicles. Each
+  keeps its own settings, level setting, trip, fuel log and fill-up photos;
+  destinations and dashcam clips are shared. The Start screen has a menu to
+  pick the one being driven.
 - **Speedometer only:** a setting that hides the pages so the dial fills the
   screen.
 - **Drive page:** altitude with its accuracy, heading (GPS course when moving,
@@ -96,7 +105,8 @@ Speed, heading and altitude come from `navigator.geolocation`. Speeds under
 about 1 mph read as 0, since GPS drifts while parked. Climb and drop count only
 in 3 m steps so altitude jitter doesn't add up. Pitch and roll come from the
 accelerometer's gravity vector, rotated into the screen's frame. Settings, the
-trip and destinations are kept in the phone's local storage.
+trip and destinations are kept in the phone's local storage, the first
+vehicle under the `dash.` prefix and each later one under `dash.v.<id>.`.
 
 ## Files
 

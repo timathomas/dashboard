@@ -64,7 +64,7 @@ const addSeg = (a, b) => {
   return a
 }
 
-export function initFuel({ LS, S, U, openSheet, dbName }) {
+export function initFuel({ LS, S, U, openSheet, dbName, show }) {
   const pix = initFuelPix({ dbName }),
     shots = {} // photos waiting for the fill-up being entered: odo, pump
   const F = Object.assign({ fills: [], seg: newSeg() }, LS.get('fuel', {}))
@@ -192,14 +192,14 @@ export function initFuel({ LS, S, U, openSheet, dbName }) {
       km = tk.reduce((a, t) => a + t.km, 0),
       L = tk.reduce((a, t) => a + t.L, 0),
       lastT = tk[tk.length - 1]
-    $('#fAvg').textContent = econ(km, L)
+    show('#fAvg', econ(km, L))
     $('#fAvgS').textContent = tk.length
       ? `${tk.length} tank${tk.length > 1 ? 's' : ''}, last ${econ(lastT.km, lastT.L)}`
       : F.fills.length
         ? 'Add one more full fill-up'
         : 'Needs two full fill-ups'
     const far = s.dist >= 1500
-    $('#fEst').textContent = far ? econ(s.dist / 1000, k * modelL(s)) : '—'
+    show('#fEst', far ? econ(s.dist / 1000, k * modelL(s)) : '—')
     $('#fEstS').textContent = !far
       ? 'Drive a mile or so first'
       : n
@@ -207,12 +207,12 @@ export function initFuel({ LS, S, U, openSheet, dbName }) {
         : 'A rough guess until you log a tank'
     document.querySelectorAll('.uEcon').forEach(e => (e.textContent = econL()))
     const td = s.dist * u.dist
-    $('#fDist').textContent = td < 100 ? td.toFixed(1) : Math.round(td)
+    show('#fDist', td < 100 ? td.toFixed(1) : Math.round(td))
     $('#fDistU').textContent = u.distL
-    $('#fLaunch').textContent = s.n ? (s.nSum / s.n).toFixed(1) : '—'
-    $('#fBrisk').textContent = s.n ? Math.round((100 * s.brisk) / s.n) : '—'
+    show('#fLaunch', s.n ? (s.nSum / s.n).toFixed(1) : '—')
+    show('#fBrisk', s.n ? Math.round((100 * s.brisk) / s.n) : '—')
     const mov = s.time - s.idle
-    $('#fSpd').textContent = mov > 30 ? Math.round((s.dist / mov) * u.spd) : '—'
+    show('#fSpd', mov > 30 ? Math.round((s.dist / mov) * u.spd) : '—')
   }
 
   function renderList() {

@@ -33,12 +33,128 @@ const putA = (s, a, v) => {
     a === 'class' ? (el(s).className = v) : el(s).setAttribute(a, v)
   }
 }
+// The look of the figures on the tiles. Each gauge either follows the speedometer ('match')
+// or is set on its own: plain, thin, dot matrix or seven-segment digital.
+const FAM = {
+  matrix: 'matrix',
+  grid: 'matrix',
+  morse: 'matrix',
+  digital: 'digital',
+  loader: 'digital',
+  dial: 'thin',
+  words: 'thin',
+  line: 'thin',
+}
+const TILES = {
+  alt: ['#alt'],
+  hdg: ['#hdgC'],
+  prof: ['#prof'],
+  trip: ['#trip', '#moving', '#avg'],
+  grade: ['#gradeT1 .grade', '#gradeT2 .grade', '#asc', '#desc'],
+  tilt: ['#pitch', '#roll'],
+  fuel: ['#fAvg', '#fEst', '#fDist', '#fLaunch', '#fBrisk', '#fSpd'],
+}
+const tileFam = k => {
+  const t = S.tiles[k]
+  return !t || t === 'match' ? FAM[S.gauge] || 'plain' : t
+}
+// 5 by 7 dot-matrix glyphs beyond the digits (those are DOTS, further down), a row per string
+const DOTX = {
+  N: '10001 11001 10101 10011 10001 10001 10001',
+  E: '11111 10000 10000 11110 10000 10000 11111',
+  S: '01111 10000 10000 01110 00001 00001 11110',
+  W: '10001 10001 10001 10101 10101 11011 10001',
+  '-': '00000 00000 00000 11111 00000 00000 00000',
+  '—': '00000 00000 00000 11111 00000 00000 00000',
+  '+': '00000 00100 00100 11111 00100 00100 00000',
+  '.': '0 0 0 0 0 0 1',
+  ':': '0 0 1 0 1 0 0',
+  ',': '00 00 00 00 00 01 10',
+  '°': '111 101 111 000 000 000 000',
+  ' ': '00 00 00 00 00 00 00',
+}
+const SEGL = {
+  a: 'M1.2 .7h3.6',
+  b: 'M5.3 1.2v3.4',
+  c: 'M5.3 5.4v3.4',
+  d: 'M1.2 9.3h3.6',
+  e: 'M.7 5.4v3.4',
+  f: 'M.7 1.2v3.4',
+  g: 'M1.2 5h3.6',
+}
+const glyphC = new Map()
+// A figure drawn as a small picture: lit dots or segments over the unlit ones, sized in em so
+// it follows the tile's own type size. Characters a style cannot show are left out.
+function glyphs(text, fam) {
+  const key = fam + text
+  if (glyphC.has(key)) return glyphC.get(key)
+  let lit = '',
+    ghost = '',
+    x = 0
+  const sh = (path, dx) => path.replace(/M([\d.]+)/g, (m, n) => 'M' + (+n + dx).toFixed(1))
+  for (const ch of text) {
+    if (fam === 'matrix') {
+      const rows = /\d/.test(ch) ? DOTS[ch] : DOTX[ch] && DOTX[ch].split(' ')
+      if (!rows) continue
+      rows.forEach((row, r) =>
+        [...row].forEach((b, c) => {
+          const d = `M${x + c} ${r}h0`
+          if (row.length === 5) ghost += d
+          if (b === '1') lit += d
+        }),
+      )
+      x += rows[0].length + 1
+    } else {
+      const on = /\d/.test(ch) ? SEG7[ch] : ch === '-' || ch === '—' ? 'g' : ch === '°' ? 'abfg' : null
+      if (on) {
+        for (const k in SEGL) {
+          ghost += sh(SEGL[k], x)
+          if (on.includes(k)) lit += sh(SEGL[k], x)
+        }
+        x += 8
+      } else if (ch === '.') {
+        lit += `M${(x - 0.6).toFixed(1)} 9.3h.1`
+        x += 1.4
+      } else if (ch === ':') {
+        lit += `M${x + 0.4} 3h.1M${x + 0.4} 7h.1`
+        x += 2.4
+      } else if (ch === ' ') x += 3
+    }
+  }
+  const m = fam === 'matrix',
+    w = Math.max(1, x - (m ? 1 : 2)),
+    h = m ? 7 : 10
+  const svg = `<svg class="gl ${m ? 'gm' : 'gs'}" viewBox="${m ? -0.5 : -0.4} ${m ? -0.5 : 0} ${w + (m ? 0 : 1.2)} ${h}" style="width:${(((w + (m ? 0 : 1.2)) / h) * 0.8).toFixed(2)}em"><path class="gh" d="${ghost}"/><path d="${lit}"/></svg>`
+  if (glyphC.size > 400) glyphC.clear()
+  glyphC.set(key, svg)
+  return svg
+}
+// like put(), for a tile's main figure
+function putV(s, v, key) {
+  v = String(v)
+  const fam = tileFam(key),
+    k = fam + v
+  if (was[s] === k) return
+  was[s] = k
+  if (fam === 'matrix' || fam === 'digital') el(s).innerHTML = glyphs(v, fam)
+  else el(s).textContent = v
+}
+// mark each tile with its look, for the stylesheet
+function applyTiles() {
+  for (const k in TILES)
+    TILES[k].forEach(sel => {
+      const t = $(sel).closest('.tile')
+      if (t) t.dataset.fam = tileFam(k)
+    })
+  $$('#tileSel select').forEach(e => (e.value = S.tiles[e.dataset.t] || 'match'))
+  $('#gaugeSel').value = S.gauge
+}
 const DEMO = new URLSearchParams(location.search).has('demo')
-const PFX = DEMO ? 'dashdemo.' : 'dash.'
-const LS = {
+const BASE = DEMO ? 'dashdemo.' : 'dash.'
+const store = pfx => ({
   get(k, d) {
     try {
-      const v = localStorage.getItem(PFX + k)
+      const v = localStorage.getItem(pfx + k)
       return v ? JSON.parse(v) : d
     } catch (e) {
       return d
@@ -46,10 +162,19 @@ const LS = {
   },
   set(k, v) {
     try {
-      localStorage.setItem(PFX + k, JSON.stringify(v))
+      localStorage.setItem(pfx + k, JSON.stringify(v))
     } catch (e) {}
   },
-}
+})
+// Vehicles. Each keeps its own settings, trip, fuel log and fill-up photos under its own
+// prefix; the first one uses the bare prefix, so data from before vehicles existed is its data.
+// Destinations and dashcam clips are shared. GS is the shared store, LS the current vehicle's.
+const GS = store(BASE)
+const V = Object.assign({ cur: '', list: [{ id: '', name: 'My vehicle' }] }, GS.get('vehicles', {}))
+if (!V.list.some(v => v.id === V.cur)) V.cur = V.list[0].id
+const vPfx = id => BASE + (id ? 'v.' + id + '.' : '')
+const PFX = vPfx(V.cur)
+const LS = store(PFX)
 
 /* ---------- settings & state ---------- */
 const DEF = {
@@ -60,6 +185,7 @@ const DEF = {
   order: ['drive', 'trail', 'nav', 'cam', 'fuel'],
   noA2hs: false,
   odoU: 'km',
+  tiles: {},
   alertMs: 29.06,
   beep: false,
   gmaxImp: 80,
@@ -89,8 +215,8 @@ const newTrip = () => ({
   alts: [],
 })
 let T = Object.assign(newTrip(), LS.get('trip', {}))
-let W = LS.get('wps', []),
-  wpi = LS.get('wpi', -1)
+let W = GS.get('wps', []),
+  wpi = GS.get('wpi', -1)
 const live = {
   lat: null,
   lon: null,
@@ -799,7 +925,8 @@ function drawProf() {
     u = U()
   if (!Wd || !H) return
   const last = a[a.length - 1],
-    key = [Wd, H, a.length, last ? last.d.toFixed(0) + last.a.toFixed(1) : '', S.units].join()
+    fam = tileFam('prof'),
+    key = [Wd, H, a.length, last ? last.d.toFixed(0) + last.a.toFixed(1) : '', S.units, fam].join()
   if (key === profKey) return
   profKey = key
   el.setAttribute('viewBox', `0 0 ${Wd} ${H}`)
@@ -822,11 +949,32 @@ function drawProf() {
     span = Math.max(1, a[a.length - 1].d - d0),
     X = d => 36 + ((d - d0) / span) * (Wd - 44),
     Y = v => H - 3 - ((v - lo) / (hi - lo)) * (H - 10)
-  let p = `M${X(d0)} ${H}`
-  for (const q of a) p += `L${X(q.d).toFixed(1)} ${Y(q.a).toFixed(1)}`
-  p += `L${X(a[a.length - 1].d).toFixed(1)} ${H}Z`
   const L = a[a.length - 1]
-  el.innerHTML = `<path class="area" d="${p}"/><text class="ax" x="0" y="11">${Math.round(hi * u.alt)}</text><text class="ax" x="0" y="${H - 2}">${Math.round(lo * u.alt)}</text><circle class="now" cx="${X(L.d).toFixed(1)}" cy="${Y(L.a).toFixed(1)}" r="4"/>`
+  let p = '',
+    cls = 'area'
+  if (fam === 'matrix' || fam === 'digital') {
+    // columns of dots, or bars: the height at each step along the trip
+    const step = fam === 'matrix' ? 7 : 6,
+      n = Math.max(2, Math.floor((Wd - 44) / step))
+    let j = 0
+    for (let i = 0; i < n; i++) {
+      const d = d0 + (span * i) / (n - 1)
+      while (j < a.length - 2 && a[j + 1].d < d) j++
+      const q = a[j],
+        q2 = a[j + 1],
+        v = q.a + ((q2.a - q.a) * Math.max(0, Math.min(1, (d - q.d) / Math.max(1, q2.d - q.d)))),
+        x = (38 + i * step).toFixed(1),
+        y = Y(v)
+      if (fam === 'matrix') for (let yy = H - 4; yy >= y; yy -= step) p += `M${x} ${yy.toFixed(1)}h0`
+      else p += `M${x} ${H - 1}V${y.toFixed(1)}`
+    }
+    cls = fam === 'matrix' ? 'pdots' : 'pbars'
+  } else {
+    p = `M${X(d0)} ${H}`
+    for (const q of a) p += `L${X(q.d).toFixed(1)} ${Y(q.a).toFixed(1)}`
+    p += `L${X(L.d).toFixed(1)} ${H}Z`
+  }
+  el.innerHTML = `<path class="${cls}" d="${p}"/><text class="ax" x="0" y="11">${Math.round(hi * u.alt)}</text><text class="ax" x="0" y="${H - 2}">${Math.round(lo * u.alt)}</text><circle class="now" cx="${X(L.d).toFixed(1)}" cy="${Y(L.a).toFixed(1)}" r="4"/>`
 }
 // theme colours for the canvas, read once per theme rather than on every frame
 const cssC = {}
@@ -1039,33 +1187,37 @@ function render() {
   if (over && !prevOver && S.beep) beep()
   prevOver = over
 
-  put('#alt', altF == null ? '—' : Math.round(altF * u.alt).toLocaleString())
+  putV('#alt', altF == null ? '—' : Math.round(altF * u.alt).toLocaleString(), 'alt')
   put('#altAcc', live.altAcc ? '±' + Math.round(live.altAcc * u.alt) + ' ' + u.altL : '')
   const hd = curHdg()
-  put('#hdgC', hd.h == null ? '—' : card(hd.h))
-  put('#hdgD', hd.h == null ? '' : Math.round(hd.h) + '°')
+  // seven segments cannot spell a compass point, so that look leads with the degrees
+  const hDig = tileFam('hdg') === 'digital',
+    hDeg = hd.h == null ? '' : String(Math.round(hd.h) % 360).padStart(3, '0') + '°',
+    hCard = hd.h == null ? '' : card(hd.h)
+  putV('#hdgC', hd.h == null ? '—' : hDig ? hDeg : hCard, 'hdg')
+  put('#hdgD', hDig ? hCard : hd.h == null ? '' : Math.round(hd.h) + '°')
   put('#hdgSrc', hd.src)
   drawTape(hd.h)
   put('#ascT', `↑ ${Math.round(T.asc * u.alt)}  ↓ ${Math.round(T.desc * u.alt)} ${u.altL}`)
   const td = T.dist * u.dist
-  put('#trip', td < 100 ? td.toFixed(1) : Math.round(td))
-  put('#moving', hm(T.moving))
-  put('#avg', T.moving > 30 ? Math.round((T.dist / T.moving) * u.spd) : 0)
+  putV('#trip', td < 100 ? td.toFixed(1) : Math.round(td), 'trip')
+  putV('#moving', hm(T.moving), 'trip')
+  putV('#avg', T.moving > 30 ? Math.round((T.dist / T.moving) * u.spd) : 0, 'trip')
   const gr = grade()
   const grT = gr == null ? '—' : (gr > 0 ? '+' : '') + gr.toFixed(0)
-  put('#gradeT1 .grade', grT)
-  put('#gradeT2 .grade', grT)
-  put('#asc', Math.round(T.asc * u.alt))
-  put('#desc', Math.round(T.desc * u.alt))
+  putV('#gradeT1 .grade', grT, 'grade')
+  putV('#gradeT2 .grade', grT, 'grade')
+  putV('#asc', Math.round(T.asc * u.alt), 'grade')
+  putV('#desc', Math.round(T.desc * u.alt), 'grade')
 
   const at = attitude()
   if (at) {
     const p = at.p,
       r = at.r,
       cl = (x, w) => (Math.abs(x) >= w * 1.5 ? 'bad' : Math.abs(x) >= w ? 'warn' : '')
-    put('#pitch', Math.abs(p).toFixed(0) + '°')
+    putV('#pitch', Math.abs(p).toFixed(0) + '°', 'tilt')
     put('#pitchD', Math.abs(p) < 1 ? 'level' : p > 0 ? 'nose up' : 'nose down')
-    put('#roll', Math.abs(r).toFixed(0) + '°')
+    putV('#roll', Math.abs(r).toFixed(0) + '°', 'tilt')
     put('#rollD', Math.abs(r) < 1 ? 'level' : r > 0 ? 'right side down' : 'left side down')
     putA('#jSide', 'transform', `rotate(${(-Math.max(-45, Math.min(45, p))).toFixed(1)} 100 104)`)
     putA('#jRear', 'transform', `rotate(${Math.max(-45, Math.min(45, r)).toFixed(1)} 100 104)`)
@@ -1248,10 +1400,24 @@ function applyS() {
   $('#pitchWarn').value = S.pitchWarn
   $('#rollWarn').value = S.rollWarn
   buildGauge()
+  applyTiles()
   if (fuel) {
     fuel.touch()
     fuel.renderList()
   }
+}
+$$('#tileSel select').forEach(
+  e =>
+    (e.onchange = () => {
+      S.tiles[e.dataset.t] = e.value
+      saveS()
+      applyS()
+    }),
+)
+$('#gaugeSel').onchange = e => {
+  S.gauge = e.target.value
+  saveS()
+  applyS()
 }
 $$('.seg button').forEach(
   b =>
@@ -1326,6 +1492,76 @@ $('#guideX').onclick = () => {
 $('#howX').onclick = () => {
   $('#howto').hidden = true
 }
+/* ---------- vehicles ---------- */
+function renderVeh() {
+  ;['#vehSel', '#vehStart'].forEach(sel => {
+    const e = $(sel)
+    e.textContent = ''
+    V.list.forEach(v => e.append(new Option(v.name, v.id, false, v.id === V.cur)))
+  })
+  $('#vehRm').disabled = V.list.length < 2
+}
+// Everything is read from the vehicle's own storage at launch, so a change of vehicle reloads.
+function switchVeh(id) {
+  saveTrip()
+  V.cur = id
+  GS.set('vehicles', V)
+  location.reload()
+}
+;['#vehSel', '#vehStart'].forEach(sel => ($(sel).onchange = e => switchVeh(e.target.value)))
+const vehName = () => $('#vehName').value.trim().slice(0, 30)
+$('#vehAdd').onclick = () => {
+  const name = vehName()
+  if (!name) {
+    $('#vehErr').textContent = 'Please type a name for the new vehicle first.'
+    return
+  }
+  // the new vehicle starts with this one's look and units, but its own level setting,
+  // trip and fuel log
+  const id = Date.now().toString(36)
+  store(vPfx(id)).set('settings', Object.assign({}, S, { cal: null }))
+  V.list.push({ id, name })
+  switchVeh(id)
+}
+$('#vehRen').onclick = () => {
+  const name = vehName()
+  if (!name) {
+    $('#vehErr').textContent = 'Please type the new name first.'
+    return
+  }
+  V.list.find(v => v.id === V.cur).name = name
+  GS.set('vehicles', V)
+  $('#vehName').value = ''
+  $('#vehErr').textContent = ''
+  renderVeh()
+}
+$('#vehRm').onclick = e => {
+  const b = e.target
+  if (!b.dataset.arm) {
+    b.dataset.arm = 1
+    b.textContent = 'Tap again to remove it and its fuel log'
+    setTimeout(() => {
+      b.dataset.arm = ''
+      b.textContent = 'Remove this vehicle'
+    }, 3500)
+    return
+  }
+  const pfx = vPfx(V.cur)
+  LS.set = () => {} // nothing more is saved for it, not even on the way out
+  // the first vehicle shares its prefix with everything else, so only its own keys go
+  Object.keys(localStorage)
+    .filter(k => (V.cur ? k.startsWith(pfx) : ['settings', 'trip', 'fuel'].includes(k.slice(pfx.length))))
+    .forEach(k => localStorage.removeItem(k))
+  try {
+    indexedDB.deleteDatabase(pfx + 'fuelpix')
+  } catch (err) {}
+  V.list = V.list.filter(v => v.id !== V.cur)
+  V.cur = V.list[0].id
+  GS.set('vehicles', V)
+  location.reload()
+}
+renderVeh()
+
 // The home-screen reminder shows on every launch until its box is ticked.
 $('#a2hs').hidden = S.noA2hs
 $('#a2hsOff').onchange = e => {
@@ -1364,8 +1600,8 @@ function parseCoord(s) {
 }
 function saveW() {
   if (!DEMO) {
-    LS.set('wps', W)
-    LS.set('wpi', wpi)
+    GS.set('wps', W)
+    GS.set('wpi', wpi)
   }
 }
 function renderWps() {
@@ -1508,6 +1744,7 @@ fuel = initFuel({
   U,
   openSheet: () => ($('#sheet').hidden = false),
   dbName: PFX + 'fuelpix',
+  show: (sel, v) => putV(sel, v, 'fuel'),
 })
 applyOrder()
 applyS()

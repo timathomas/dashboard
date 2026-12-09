@@ -1104,6 +1104,70 @@ footer {
   width: 6em;
   text-align: right;
 }
+select {
+  font: inherit;
+  font-size: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  max-width: 60%;
+}
+.wpForm.veh {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+@media (max-width: 560px) {
+  .wpForm.veh {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#start .vehPick {
+  display: block;
+  margin-top: 16px;
+  color: var(--dim);
+}
+#start .vehPick select {
+  margin-left: 8px;
+}
+/* tile figures drawn as dot matrix or seven segments (glyphs() in app.js) */
+.gl {
+  height: 0.8em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  vertical-align: -0.04em;
+  overflow: visible;
+}
+.gl.gm {
+  stroke-width: 0.82;
+}
+.gl.gs {
+  stroke-width: 1.15;
+  transform: skewX(-6deg);
+}
+.gl .gh {
+  stroke: var(--line);
+}
+.tile[data-fam='thin'] .v {
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+:is(.tile[data-fam='matrix'], .tile[data-fam='digital']) .v {
+  letter-spacing: 0;
+}
+#prof .pdots,
+#prof .pbars {
+  fill: none;
+  stroke: var(--arc);
+}
+#prof .pdots {
+  stroke-width: 4.4;
+  stroke-linecap: round;
+}
+#prof .pbars {
+  stroke-width: 4;
+}
 input {
   font: inherit;
   font-size: 16px;
