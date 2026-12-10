@@ -446,6 +446,70 @@ main {
   container: pages / inline-size;
 }
 /* turn directions: a bar above the pages, on every page */
+/* tap a gauge to enlarge it: the page becomes that one tile */
+.tile {
+  cursor: pointer;
+}
+.page.zoom {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+.page.zoom > :not(.big) {
+  display: none !important;
+}
+.page.zoom > .big {
+  grid-column: 1;
+  grid-row: 1;
+}
+.tile.big .l {
+  font-size: 16px;
+}
+.bigOnly {
+  display: none;
+}
+.big .bigOnly {
+  display: block;
+}
+.prof.big .v {
+  font-size: 30px;
+  font-size: min(20cqh, 14cqw);
+  margin-top: 6px;
+}
+.wx.big .v {
+  font-size: min(38cqh, 17cqw);
+}
+.wx.big .wxTxt {
+  font-size: clamp(14px, 8cqh, 26px);
+}
+/* posted speed limit, in the corner of the speedometer */
+.lim {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  justify-items: center;
+  padding: 4px 9px 3px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  line-height: 1;
+  z-index: 1;
+}
+.lim[hidden] {
+  display: none;
+}
+.lim small {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.lim b {
+  font-size: 26px;
+}
+.lim[data-over='over'] {
+  background: var(--bad);
+  color: #fff;
+}
 .note a {
   color: var(--ink);
 }

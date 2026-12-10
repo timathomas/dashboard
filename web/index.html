@@ -25,6 +25,7 @@
     <div id="app">
       <main>
         <section class="speed" id="speedBox" title="Tap to swap mph / km/h">
+          <div class="lim" id="limBadge" hidden><small>LIMIT</small><b id="limN"></b></div>
           <svg id="gauge" viewBox="0 0 300 290" preserveAspectRatio="xMidYMid meet">
             <path id="arcBg" class="arcbg" />
             <path id="arcFg" class="arcfg" pathLength="1000" stroke-dasharray="0 1000" />
@@ -71,6 +72,7 @@
               <div class="tile prof">
                 <div class="l"><span>Elevation this trip</span><span id="ascT"></span></div>
                 <div class="fig"><svg id="prof"></svg></div>
+                <div class="v bigOnly"><span id="altBig">—</span><small class="uAlt">ft</small></div>
               </div>
               <div class="tile sm">
                 <div class="l">Trip</div>
@@ -613,6 +615,14 @@
         <label class="row"
           ><span>Speak the turns aloud</span><input type="checkbox" id="speak"
         /></label>
+        <label class="row"
+          ><span
+            >Show the speed limit<br /><small
+              >Needs signal. Sends your position, rounded to about 100 yards, to an OpenStreetMap
+              lookup service. Missing on some roads, and can be out of date</small
+            ></span
+          ><input type="checkbox" id="limit"
+        /></label>
         <p class="note">
           Choose a destination on the Nav page or under Destinations. Dashboard gets the route
           once, then shows each turn in a bar above the pages and draws the route on the Nav page.
@@ -734,7 +744,7 @@
           Dashboard turns an iPhone into an extra instrument panel for a car. It shows your speed,
           altitude and direction, how far the car is tilted, and a simple map of where you have
           driven. It can also record the road like a dashcam and keep a fuel log. There is no
-          account, and nothing leaves the phone unless you switch on the weather or turn directions.
+          account, and nothing leaves the phone unless you switch on the weather, turn directions or the speed limit.
         </p>
 
         <h3>Getting started</h3>
@@ -780,7 +790,8 @@
         <h3>The five pages</h3>
         <p>
           Beside the speedometer are five pages. <b>Swipe sideways</b> to move between them, or tap
-          a name in the row underneath.
+          a name in the row underneath. <b>Tap any gauge</b> to make it fill the page, and tap it
+          again to bring the others back.
         </p>
         <figure>
           <img src="guide/drive.png" alt="The Drive page" loading="lazy" width="908" height="648" />
@@ -908,6 +919,15 @@
           works without signal while you stay on the route. It sends your start point and
           destination to a routing service. It knows nothing about traffic or closed roads, so
           follow the road signs first.
+        </p>
+
+        <h3>Speed limit (beta)</h3>
+        <p>
+          Dashboard can show the posted speed limit in the corner of the speedometer. Switch on
+          <b>Show the speed limit</b> under Beta at the bottom of Settings. The sign turns red when
+          you are more than about 3 mph over. It needs signal and sends your position, rounded to
+          about 100 yards, to an OpenStreetMap lookup service. Limits are missing on many small
+          roads and can be out of date, so the signs on the road come first.
         </p>
 
         <h3>More than one vehicle</h3>

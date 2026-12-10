@@ -44,6 +44,14 @@ works with no signal after the first visit.
   stays on the route; leaving it needs signal for a new one. It sends the
   start point and destination to the OSRM server FOSSGIS runs for
   OpenStreetMap. No traffic, no street map.
+- **Tap a gauge to enlarge it:** any tile on the Drive, Trail, Nav and Fuel
+  pages fills the page when tapped and goes back when tapped again. The
+  enlarged elevation chart also shows the current altitude.
+- **Speed limit (beta, off by default):** Settings › Beta. A sign in the corner
+  of the speedometer shows the posted limit from OpenStreetMap and turns red
+  more than about 3 mph over. One request fetches the limits for 2.5 km
+  around; the road is then matched on the phone. Sends the position rounded
+  to three decimal places to Private.coffee's Overpass server.
 - **Vehicles:** Settings › Vehicle adds, renames and removes vehicles. Each
   keeps its own settings, level setting, trip, fuel log and fill-up photos;
   destinations and dashcam clips are shared. The Start screen has a menu to
@@ -139,6 +147,8 @@ vehicle under the `dash.` prefix and each later one under `dash.v.<id>.`.
   for when it asks and what it sends.
 - `web/route.js` is turn directions; its header gives the service's terms
   and the rules for when a route is asked for.
+- `web/limit.js` is the speed limit; its header explains how it stays light
+  and why it does not use the main Overpass server.
 - `web/sw.js` caches the app for offline use: every file, the page included,
   is served from the cache first and refreshed in the background, so a push
   shows on the second launch after it. Bump `CACHE` there when the file list
@@ -153,6 +163,11 @@ To run it on the Mac: `python3 -m http.server 5199 -d web`, then open
 GPS only works from the Pages address.
 
 ## Limits
+
+- **The speed limit has not been run against the live lookup service.** It
+  was tested with a stand-in reply in Overpass's format and a moving test
+  position. OpenStreetMap has no posted limit for many minor roads, and some
+  are out of date.
 
 - **Turn directions have not been run against the live routing service.** The
   build machine could not reach it, so they were tested with a stand-in route

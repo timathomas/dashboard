@@ -32,7 +32,10 @@ indent (`npx prettier --no-semi --single-quote --print-width 100 --arrow-parens 
   adding only if it does work the app cannot do in a few lines.
   The one so far is Tesseract.js, vendored in `web/vendor/tesseract/`, which
   reads the odometer from a photo; it loads after Start and is not in `SHELL`.
-- **Nothing leaves the phone, with two opt-in exceptions**: the weather tile
+- **Nothing leaves the phone, with three opt-in exceptions** (the third is the
+  beta speed limit, `web/limit.js`, which sends the position rounded to three
+  decimal places to Private.coffee's Overpass server; do not point it at
+  overpass-api.de, whose policy asks apps not to use it): the weather tile
   (`web/weather.js`, off by default) sends the position rounded to two decimal
   places to Open-Meteo, and turn directions (`web/route.js`, beta, off by
   default) send the start point and destination to FOSSGIS's OSRM server.

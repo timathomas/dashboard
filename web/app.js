@@ -12,6 +12,7 @@ import { initDashcam } from './dashcam.js'
 import { initFuel } from './fuel.js'
 import { initWeather } from './weather.js'
 import { initRoute } from './route.js'
+import { initLimit } from './limit.js'
 
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)]
@@ -191,6 +192,7 @@ const DEF = {
   tiles: {},
   wx: false,
   turns: false,
+  limit: false,
   speak: true,
   cycle: null, // themes the moon button steps through; null means all of them
   alertMs: 29.06,
@@ -240,6 +242,7 @@ const live = {
 let fuel = null,
   wx = null,
   route = null,
+  limit = null,
   altF = null,
   altRef = null,
   last = null,
@@ -346,6 +349,7 @@ function onPos(p) {
     live.lat = lat
     live.lon = lon
     route.onFix()
+    limit.onFix()
   }
   // Poor fixes (indoors, under a canopy) still update speed and altitude
   // above but are kept out of the track and trip distance.
@@ -1216,7 +1220,9 @@ function render() {
   if (over && !prevOver && S.beep) beep()
   prevOver = over
 
-  putV('#alt', altF == null ? '—' : Math.round(altF * u.alt).toLocaleString(), 'alt')
+  const altT = altF == null ? '—' : Math.round(altF * u.alt).toLocaleString()
+  putV('#alt', altT, 'alt')
+  putV('#altBig', altT, 'alt')
   put('#altAcc', live.altAcc ? '±' + Math.round(live.altAcc * u.alt) + ' ' + u.altL : '')
   const hd = curHdg()
   // seven segments cannot spell a compass point, so that look leads with the degrees
@@ -1289,6 +1295,7 @@ function render() {
     }
   }
   route.render()
+  limit.render()
   // only the page on screen is drawn, and nothing behind Settings or the guide
   if (!S.solo && $('#sheet').hidden && $('#guide').hidden) {
     const pg = S.order[curPage]
@@ -1336,6 +1343,7 @@ function saveTrip() {
 setInterval(saveTrip, 15000)
 setInterval(() => started && wx && wx.tick(), 5000)
 setInterval(() => started && route && route.tick(), 3000)
+setInterval(() => started && limit && limit.tick(), 5000)
 
 /* ---------- pages ---------- */
 const PAGES = { drive: 'Drive', trail: 'Trail', nav: 'Nav', cam: 'Cam', fuel: 'Fuel' }
@@ -1403,6 +1411,18 @@ track.addEventListener(
   },
   { passive: true },
 )
+// Tap a gauge to make it fill the page; tap it again to bring the others back.
+track.addEventListener('click', e => {
+  if (e.target.closest('button, a, input, select, video')) return
+  const t = e.target.closest('.tile'),
+    pg = t && t.closest('.page')
+  if (!t || pg.classList.contains('cam') || t.querySelector(':scope > .btn')) return
+  const on = !t.classList.contains('big')
+  $$('.tile.big').forEach(x => x.classList.remove('big'))
+  $$('.page.zoom').forEach(x => x.classList.remove('zoom'))
+  pg.classList.toggle('zoom', on)
+  t.classList.toggle('big', on)
+})
 addEventListener('keydown', e => {
   if (!$('#sheet').hidden || !$('#guide').hidden) return
   if (e.key === 'ArrowRight') goPage(Math.min(dots.length - 1, curPage + 1))
@@ -1431,7 +1451,7 @@ function applyS() {
   $('#tripU').textContent = u.distL
   $('#alert').value = Math.round(S.alertMs * u.spd)
   $('#gmax').value = gMax()
-  ;['mirror', 'solo', 'wx', 'turns', 'speak', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+  ;['mirror', 'solo', 'wx', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
     k => ($('#' + k).checked = !!S[k]),
   )
   $('#pitchWarn').value = S.pitchWarn
@@ -1464,7 +1484,7 @@ $$('.seg button').forEach(
       applyS()
     }),
 )
-;['mirror', 'solo', 'wx', 'turns', 'speak', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+;['mirror', 'solo', 'wx', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
   k =>
     ($('#' + k).onchange = e => {
       S[k] = e.target.checked
@@ -1802,6 +1822,7 @@ fuel = initFuel({
   dbName: PFX + 'fuelpix',
   show: (sel, v) => putV(sel, v, 'fuel'),
 })
+limit = initLimit({ S, live, hav, curHdg, put, DEMO })
 route = initRoute({ S, GS, live, hav, card, U, put, putA, DEMO, getDest: () => W[wpi] })
 wx = initWeather({
   S,
