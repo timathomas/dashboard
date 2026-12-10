@@ -1469,9 +1469,9 @@ $('#speedBox').onclick = () => {
   applyS()
 }
 $('#themeBtn').onclick = () => {
-  // the moon steps through the three everyday themes; from a 1980s look it goes back to dark
-  const t = ['dark', 'light', 'red']
-  S.theme = t[(t.indexOf(S.theme) + 1) % 3]
+  // the moon steps through every theme in turn, in the order Settings lists them
+  const t = $$('.seg[data-k=theme] button').map(b => b.dataset.v)
+  S.theme = t[(t.indexOf(S.theme) + 1) % t.length]
   saveS()
   applyS()
 }

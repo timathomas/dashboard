@@ -14,7 +14,7 @@
  * Bump CACHE on any change to the SHELL list.
  */
 
-const CACHE = 'dashboard-shell-v12'
+const CACHE = 'dashboard-shell-v13'
 
 const SHELL = [
   './',
