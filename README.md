@@ -55,7 +55,7 @@ works with no signal after the first visit.
   cool blue, CiDR red). Four optional 1980s looks sit beside them: Studio
   (warm grey with an orange accent), LCD (grey-green with dark figures), Glow
   (blue-green on black) and Amber (instrument lighting at night). The moon button
-  steps through all seven in turn. A mirrored mode for a windshield
+  steps through them; Settings › Themes on the moon button picks which ones. A mirrored mode for a windshield
   reflection.
 - **GPX export** of the trip's track.
 - **Fuel page:** log each fill-up (the Jimny's odometer in km and the fuel

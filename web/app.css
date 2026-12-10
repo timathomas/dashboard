@@ -1264,6 +1264,31 @@ input[type='checkbox'] {
   color: var(--on);
   font-weight: 600;
 }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 24em;
+}
+.chips button {
+  border: 1.5px solid var(--line);
+  background: none;
+  color: var(--dim);
+  padding: 8px 12px;
+  border-radius: 99px;
+  min-height: 40px;
+  white-space: nowrap;
+}
+.chips button.on {
+  border-color: var(--acc);
+  color: var(--ink);
+  font-weight: 600;
+}
+.chips button.on::before {
+  content: '✓ ';
+  color: var(--acc);
+}
 .seg.wrap {
   flex-wrap: wrap;
   justify-content: flex-end;

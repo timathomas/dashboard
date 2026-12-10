@@ -189,6 +189,7 @@ const DEF = {
   odoU: 'km',
   tiles: {},
   wx: false,
+  cycle: null, // themes the moon button steps through; null means all of them
   alertMs: 29.06,
   beep: false,
   gmaxImp: 80,
@@ -1391,6 +1392,7 @@ function applyS() {
   document.body.classList.toggle('mirror', S.mirror)
   document.body.classList.toggle('solo', S.solo)
   document.body.classList.toggle('wxOn', S.wx)
+  $$('#cycleSel button').forEach(b => b.classList.toggle('on', cycleList().includes(b.dataset.v)))
   $$('.seg').forEach(sg =>
     $$(`.seg[data-k=${sg.dataset.k}] button`).forEach(b =>
       b.classList.toggle('on', S[sg.dataset.k] === b.dataset.v),
@@ -1468,9 +1470,28 @@ $('#speedBox').onclick = () => {
   saveS()
   applyS()
 }
+const allThemes = () => $$('.seg[data-k=theme] button').map(b => b.dataset.v)
+function cycleList() {
+  const all = allThemes(),
+    pick = all.filter(v => (S.cycle || all).includes(v))
+  return pick.length ? pick : all
+}
+$$('#cycleSel button').forEach(
+  b =>
+    (b.onclick = () => {
+      const now = cycleList(),
+        v = b.dataset.v
+      // the last one cannot be removed: the button needs somewhere to go
+      if (now.includes(v) && now.length === 1) return
+      S.cycle = now.includes(v) ? now.filter(x => x !== v) : allThemes().filter(x => now.includes(x) || x === v)
+      saveS()
+      applyS()
+    }),
+)
 $('#themeBtn').onclick = () => {
-  // the moon steps through every theme in turn, in the order Settings lists them
-  const t = $$('.seg[data-k=theme] button').map(b => b.dataset.v)
+  // the moon steps through the chosen themes, in the order Settings lists them; from a
+  // theme outside that set it goes to the first one in it
+  const t = cycleList()
   S.theme = t[(t.indexOf(S.theme) + 1) % t.length]
   saveS()
   applyS()
