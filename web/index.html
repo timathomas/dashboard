@@ -49,6 +49,14 @@
         </section>
 
         <section class="pages">
+          <div class="turnBar" id="turnBar" hidden>
+            <svg class="turnArrow" id="turnArrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20V5M6 11l6-6 6 6" />
+              <circle cx="12" cy="12" r="6" />
+            </svg>
+            <b id="turnDist"></b>
+            <div><span id="turnText"></span><small id="turnRest"></small></div>
+          </div>
           <div class="track" id="track">
             <div class="page drive">
               <div class="tile alt">
@@ -593,6 +601,34 @@
         <p class="note">
           Opens a page on GitHub where you can describe the change you would like. Needs signal.
         </p>
+        <h3>Beta: still being tried out</h3>
+        <label class="row"
+          ><span
+            >Turn directions<br /><small
+              >Needs signal to get the route. Sends your start point and destination to a routing
+              service</small
+            ></span
+          ><input type="checkbox" id="turns"
+        /></label>
+        <label class="row"
+          ><span>Speak the turns aloud</span><input type="checkbox" id="speak"
+        /></label>
+        <p class="note">
+          Choose a destination on the Nav page or under Destinations. Dashboard gets the route
+          once, then shows each turn in a bar above the pages and draws the route on the Nav page.
+          It keeps working with no signal while you stay on the route. If you leave it, a new route
+          needs signal. There is no traffic information and no street map, and it can be wrong, so
+          follow the road signs first.
+        </p>
+        <p class="note">
+          Routes come from OSRM on a server run by FOSSGIS. Map data ©
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+            >OpenStreetMap contributors</a
+          >. Found a mistake in a route?
+          <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener"
+            >Fix the map</a
+          >.
+        </p>
       </div>
     </div>
     <div class="overlay" id="howto" hidden>
@@ -698,7 +734,7 @@
           Dashboard turns an iPhone into an extra instrument panel for a car. It shows your speed,
           altitude and direction, how far the car is tilted, and a simple map of where you have
           driven. It can also record the road like a dashcam and keep a fuel log. There is no
-          account, and nothing leaves the phone unless you switch on the weather.
+          account, and nothing leaves the phone unless you switch on the weather or turn directions.
         </p>
 
         <h3>Getting started</h3>
@@ -860,6 +896,20 @@
           mile, goes to the forecast service Open-Meteo. Weather data by Open-Meteo.com.
         </p>
 
+        <h3>Turn directions (beta)</h3>
+        <p>
+          Dashboard can show the turns to a destination. This is new and still being tried out, so
+          it is switched off to begin with. To use it, open Settings, go to <b>Beta</b> at the very
+          bottom and switch on <b>Turn directions</b>. Then choose a destination.
+        </p>
+        <p>
+          A bar above the pages shows the next turn and how far away it is, and the Nav page draws
+          the route. The turns can be spoken aloud. Getting the route needs signal; after that it
+          works without signal while you stay on the route. It sends your start point and
+          destination to a routing service. It knows nothing about traffic or closed roads, so
+          follow the road signs first.
+        </p>
+
         <h3>More than one vehicle</h3>
         <p>
           If you use Dashboard in more than one vehicle, set each one up under <b>Vehicle</b> at the
@@ -872,8 +922,8 @@
         <p>
           Dashboard is built for places without phone signal. After you have opened it once with
           signal, it runs without any. To check, open Settings and look under <b>About</b>: it says
-          whether the app is saved on this phone. Apple Maps, Google Maps, the weather and Suggest
-          a change are the only parts that need signal.
+          whether the app is saved on this phone. Apple Maps, Google Maps, the weather, new turn
+          directions and Suggest a change are the only parts that need signal.
         </p>
 
         <h3>Good to know</h3>

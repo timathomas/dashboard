@@ -14,7 +14,7 @@
  * Bump CACHE on any change to the SHELL list.
  */
 
-const CACHE = 'dashboard-shell-v14'
+const CACHE = 'dashboard-shell-v15'
 
 const SHELL = [
   './',
@@ -25,6 +25,7 @@ const SHELL = [
   './fuel.js',
   './fuelpix.js',
   './weather.js',
+  './route.js',
   './manifest.webmanifest',
   './icons/icon-32.png',
   './icons/icon-192.png',

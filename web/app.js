@@ -11,6 +11,7 @@
 import { initDashcam } from './dashcam.js'
 import { initFuel } from './fuel.js'
 import { initWeather } from './weather.js'
+import { initRoute } from './route.js'
 
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)]
@@ -31,7 +32,7 @@ const putA = (s, a, v) => {
   const k = s + '@' + a
   if (was[k] !== v) {
     was[k] = v
-    a === 'class' ? (el(s).className = v) : el(s).setAttribute(a, v)
+    el(s).setAttribute(a, v)
   }
 }
 // The look of the figures on the tiles. Each gauge either follows the speedometer ('match')
@@ -189,6 +190,8 @@ const DEF = {
   odoU: 'km',
   tiles: {},
   wx: false,
+  turns: false,
+  speak: true,
   cycle: null, // themes the moon button steps through; null means all of them
   alertMs: 29.06,
   beep: false,
@@ -236,6 +239,7 @@ const live = {
 }
 let fuel = null,
   wx = null,
+  route = null,
   altF = null,
   altRef = null,
   last = null,
@@ -338,6 +342,11 @@ function onPos(p) {
     }
   }
   if (fuel) fuel.onFix(t, live.spd, c.altitude, c.accuracy)
+  if (route && c.accuracy <= 60) {
+    live.lat = lat
+    live.lon = lon
+    route.onFix()
+  }
   // Poor fixes (indoors, under a canopy) still update speed and altitude
   // above but are kept out of the track and trip distance.
   if (c.accuracy > 60) return
@@ -494,6 +503,7 @@ function start() {
   else onErr({ code: 0, message: 'not available' })
   wake()
   cam.resume()
+  route.unlock()
 }
 $('#go').onclick = start
 
@@ -1015,6 +1025,7 @@ function drawMap() {
       S.northUp,
       S.theme,
       S.units,
+      route.key(),
     ].join()
   if (key === mapKey) return
   mapKey = key
@@ -1076,6 +1087,19 @@ function drawMap() {
   x.font = `${12 * dpr}px -apple-system,sans-serif`
   x.textAlign = 'left'
   x.fillText(fmtDist(ring), cx + ring * sc + 4 * dpr, cy - 4 * dpr)
+  // the route to the destination, under the line already driven
+  const rl = route.line()
+  if (rl) {
+    x.strokeStyle = dim
+    x.lineWidth = 5 * dpr
+    x.lineJoin = x.lineCap = 'round'
+    x.beginPath()
+    rl.forEach((q, i) => {
+      const [a, b] = P(q[0], q[1])
+      i ? x.lineTo(a, b) : x.moveTo(a, b)
+    })
+    x.stroke()
+  }
   if (tr.length > 1) {
     x.strokeStyle = acc
     x.lineWidth = 4 * dpr
@@ -1264,6 +1288,7 @@ function render() {
       go.setAttribute('disabled', '')
     }
   }
+  route.render()
   // only the page on screen is drawn, and nothing behind Settings or the guide
   if (!S.solo && $('#sheet').hidden && $('#guide').hidden) {
     const pg = S.order[curPage]
@@ -1310,6 +1335,7 @@ function saveTrip() {
 }
 setInterval(saveTrip, 15000)
 setInterval(() => started && wx && wx.tick(), 5000)
+setInterval(() => started && route && route.tick(), 3000)
 
 /* ---------- pages ---------- */
 const PAGES = { drive: 'Drive', trail: 'Trail', nav: 'Nav', cam: 'Cam', fuel: 'Fuel' }
@@ -1405,7 +1431,7 @@ function applyS() {
   $('#tripU').textContent = u.distL
   $('#alert').value = Math.round(S.alertMs * u.spd)
   $('#gmax').value = gMax()
-  ;['mirror', 'solo', 'wx', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+  ;['mirror', 'solo', 'wx', 'turns', 'speak', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
     k => ($('#' + k).checked = !!S[k]),
   )
   $('#pitchWarn').value = S.pitchWarn
@@ -1438,7 +1464,7 @@ $$('.seg button').forEach(
       applyS()
     }),
 )
-;['mirror', 'solo', 'wx', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+;['mirror', 'solo', 'wx', 'turns', 'speak', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
   k =>
     ($('#' + k).onchange = e => {
       S[k] = e.target.checked
@@ -1776,6 +1802,7 @@ fuel = initFuel({
   dbName: PFX + 'fuelpix',
   show: (sel, v) => putV(sel, v, 'fuel'),
 })
+route = initRoute({ S, GS, live, hav, card, U, put, putA, DEMO, getDest: () => W[wpi] })
 wx = initWeather({
   S,
   GS,

@@ -37,6 +37,13 @@ works with no signal after the first visit.
   blocky LCD pictogram. It is the one feature that sends anything out: the
   position, rounded to two decimal places (about a mile), goes to Open-Meteo.
   Weather data by Open-Meteo.com, CC BY 4.0.
+- **Turn directions (beta, off by default):** Settings › Beta, at the bottom.
+  With a destination chosen, Dashboard fetches the route once, shows the next
+  turn and its distance in a bar above the pages, draws the route on the Nav
+  page and can speak the turns. It carries on with no signal while the car
+  stays on the route; leaving it needs signal for a new one. It sends the
+  start point and destination to the OSRM server FOSSGIS runs for
+  OpenStreetMap. No traffic, no street map.
 - **Vehicles:** Settings › Vehicle adds, renames and removes vehicles. Each
   keeps its own settings, level setting, trip, fuel log and fill-up photos;
   destinations and dashcam clips are shared. The Start screen has a menu to
@@ -130,6 +137,8 @@ vehicle under the `dash.` prefix and each later one under `dash.v.<id>.`.
   retakes them from the demo drive; run it after a page changes its look.
 - `web/weather.js` fetches and draws the weather; its header gives the rules
   for when it asks and what it sends.
+- `web/route.js` is turn directions; its header gives the service's terms
+  and the rules for when a route is asked for.
 - `web/sw.js` caches the app for offline use: every file, the page included,
   is served from the cache first and refreshed in the background, so a push
   shows on the second launch after it. Bump `CACHE` there when the file list
@@ -144,6 +153,14 @@ To run it on the Mac: `python3 -m http.server 5199 -d web`, then open
 GPS only works from the Pages address.
 
 ## Limits
+
+- **Turn directions have not been run against the live routing service.** The
+  build machine could not reach it, so they were tested with a stand-in route
+  in OSRM's format and a moving test position. The service address and
+  whether the phone's browser may call it are assumed from OSRM's
+  documentation and still need a real drive. Spoken turns were tested with a
+  stand-in voice, not on an iPhone. The service allows light personal use
+  only: one request a second at most, no heavy use.
 
 - **Weather has not been run against the live service.** The build machine
   could not reach Open-Meteo, so the tile was tested with a stand-in reply in
