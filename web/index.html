@@ -51,11 +51,8 @@
 
         <section class="pages">
           <div class="turnBar" id="turnBar" hidden>
-            <svg class="turnArrow" id="turnArrow" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 20V5M6 11l6-6 6 6" />
-              <circle cx="12" cy="12" r="6" />
-            </svg>
-            <b id="turnDist"></b>
+            <span class="turnIco" id="turnIco"></span>
+            <b><span id="turnDist"></span><small id="turnU"></small></b>
             <div><span id="turnText"></span><small id="turnRest"></small></div>
           </div>
           <div class="track" id="track">
@@ -474,6 +471,8 @@
           <label class="row"><span>Grade, climb and drop</span><select data-t="grade"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
           <label class="row"><span>Pitch and roll</span><select data-t="tilt"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
           <label class="row"><span>Fuel page</span><select data-t="fuel"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Turn directions</span><select data-t="turn"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Speed limit sign</span><select data-t="limit"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
           <label class="row"><span>Weather</span><select data-t="wx"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
           <label class="row"><span>Elevation chart</span><select data-t="prof"><option value="match">Match the speedometer</option><option value="plain">Smooth</option><option value="matrix">Dots</option><option value="digital">Bars</option></select></label>
         </div>

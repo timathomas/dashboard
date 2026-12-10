@@ -1824,8 +1824,29 @@ fuel = initFuel({
   dbName: PFX + 'fuelpix',
   show: (sel, v) => putV(sel, v, 'fuel'),
 })
-limit = initLimit({ S, live, hav, curHdg, put, DEMO })
-route = initRoute({ S, GS, live, hav, card, U, put, putA, DEMO, getDest: () => W[wpi] })
+limit = initLimit({
+  S,
+  live,
+  hav,
+  curHdg,
+  DEMO,
+  fam: () => tileFam('limit'),
+  show: (sel, v) => putV(sel, v, 'limit'),
+})
+route = initRoute({
+  S,
+  GS,
+  live,
+  hav,
+  card,
+  U,
+  put,
+  putA,
+  DEMO,
+  getDest: () => W[wpi],
+  fam: () => tileFam('turn'),
+  show: (sel, v) => putV(sel, v, 'turn'),
+})
 wx = initWeather({
   S,
   GS,

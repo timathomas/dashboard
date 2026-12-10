@@ -28,8 +28,10 @@ works with no signal after the first visit.
 - **Matching gauges:** the figures on the other tiles follow the speedometer:
   dot matrix with Matrix, Grid and Morse; seven-segment digital with Digital
   and Loader; thin with Dial, Words and Line; plain with the rest. The
-  elevation chart follows too, as dots or bars. Settings › Style of each
-  gauge has a menu per gauge to override this and mix looks.
+  elevation chart follows too, as dots or bars, and so do the weather box,
+  the turn-directions bar (its distance and its arrow) and the speed limit
+  sign. Settings › Style of each gauge has a menu per gauge to override this
+  and mix looks.
 - **Weather (off by default):** Settings › Show the weather adds a small box
   to the Drive page, between altitude and heading, with a picture of the sky
   and the temperature. Tapped, it enlarges to show wind, the chance of rain or

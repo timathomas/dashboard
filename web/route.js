@@ -83,7 +83,23 @@ const ANGLE = {
   straight: 0,
 }
 
-export function initRoute({ S, GS, live, hav, card, U, put, putA, getDest, DEMO }) {
+// The arrow on a 7 by 7 grid, for the dot-matrix and digital looks. Left-hand arrows are the
+// right-hand ones mirrored.
+const ARROW = {
+  straight: '...#... ..###.. .#.#.#. ...#... ...#... ...#... ...#...',
+  right: '....... ....#.. .....#. ####### .....#. ....#.. .......',
+  'slight right': '..##### .....## ....#.# ...#..# ..#.... .#..... #......',
+  'sharp right': '#...... .#..... ..#.... ...#..# ....#.# .....## ..#####',
+  uturn: '.###... #...#.. #...#.. #...#.. #.#.#.# #..###. #...#..',
+  arrive: '....... ..###.. .#####. .#####. .#####. ..###.. .......',
+}
+function arrowBits(mod) {
+  if (ARROW[mod]) return ARROW[mod].split(' ')
+  const r = ARROW[mod.replace('left', 'right')]
+  return r ? r.split(' ').map(row => [...row].reverse().join('')) : ARROW.straight.split(' ')
+}
+
+export function initRoute({ S, GS, live, hav, card, U, put, putA, show, fam, getDest, DEMO }) {
   let R = GS.get('route', null),
     cum = null, // metres along the route at each point
     at = 0, // index of the route point just behind the car
@@ -254,11 +270,12 @@ export function initRoute({ S, GS, live, hav, card, U, put, putA, getDest, DEMO 
     if (state === 'wait' || state === 'off' || state === 'fail') ask(d)
   }
 
+  let icoKey = ''
   function render() {
     const bar = document.querySelector('#turnBar'),
-      show = S.turns && !!getDest() && state !== ''
-    if (bar.hidden === show) bar.hidden = !show
-    if (!show) return
+      vis = S.turns && !!getDest() && state !== ''
+    if (bar.hidden === vis) bar.hidden = !vis
+    if (!vis) return
     const off = navigator.onLine === false
     let dist = '',
       text = '',
@@ -280,11 +297,42 @@ export function initRoute({ S, GS, live, hav, card, U, put, putA, getDest, DEMO 
     else if (state === 'fail')
       text = off ? 'Directions need signal to start.' : 'Could not get directions. Trying again.'
     else text = off ? 'Directions need signal to start.' : 'Getting directions.'
-    put('#turnDist', dist)
+    // the figure and the arrow take the look of the other gauges
+    const f = fam(),
+      [num, unit] = dist.split(' ')
+    show('#turnDist', num || '')
+    put('#turnU', unit || '')
     put('#turnText', text)
     put('#turnRest', rest)
-    putA('#turnArrow', 'class', 'turnArrow ' + (mod === 'arrive' ? 'arrive' : state === 'on' ? '' : 'idle'))
-    putA('#turnArrow path', 'transform', `rotate(${ANGLE[mod] || 0} 12 12)`)
+    putA('#turnBar', 'data-fam', f)
+    const idle = state !== 'on' && mod !== 'arrive',
+      key = f + mod + idle
+    if (key !== icoKey) {
+      icoKey = key
+      let svg
+      if (f === 'matrix' || f === 'digital') {
+        let lit = '',
+          ghost = ''
+        arrowBits(mod).forEach((row, r) =>
+          [...row].forEach((b, c) => {
+            const d = `M${c} ${r}h${f === 'matrix' ? 0 : 0.01}`
+            if (b === '#') lit += d
+            else ghost += d
+          }),
+        )
+        svg =
+          `<svg class="gl ${f === 'matrix' ? 'gm' : 'gb'}" viewBox="-0.5 -0.5 7 7">` +
+          (f === 'matrix' ? `<path class="gh" d="${ghost}"/>` : '') +
+          `<path d="${lit}"/></svg>`
+      } else
+        svg =
+          mod === 'arrive'
+            ? '<svg class="wi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>'
+            : `<svg class="wi" viewBox="0 0 24 24"><path transform="rotate(${ANGLE[mod] || 0} 12 12)" d="M12 20V5M6 11l6-6 6 6"/></svg>`
+      const box = document.querySelector('#turnIco')
+      box.innerHTML = svg
+      box.className = 'turnIco' + (idle ? ' idle' : '')
+    }
   }
 
   return {

@@ -31,7 +31,7 @@ function toMs(tag) {
   return +m[1] * (m[2] === 'mph' ? 0.44704 : m[2] === 'knots' ? 0.514444 : 1 / 3.6)
 }
 
-export function initLimit({ S, live, hav, curHdg, put, DEMO }) {
+export function initLimit({ S, live, hav, curHdg, show, fam, DEMO }) {
   let area = null, // { la, lo, segs: [[y1, x1, y2, x2, bearing, limit], ...] } in metres from la, lo
     busy = false,
     lastAsk = 0,
@@ -108,10 +108,13 @@ export function initLimit({ S, live, hav, curHdg, put, DEMO }) {
 
   function render() {
     const badge = document.querySelector('#limBadge'),
-      show = S.limit && cur != null
-    if (badge.hidden === show) badge.hidden = !show
-    if (!show) return
-    put('#limN', Math.round(cur * (S.units === 'imp' ? 2.236936 : 3.6)))
+      vis = S.limit && cur != null
+    if (badge.hidden === vis) badge.hidden = !vis
+    if (!vis) return
+    // the figure takes the look of the other gauges
+    show('#limN', Math.round(cur * (S.units === 'imp' ? 2.236936 : 3.6)))
+    const f = fam()
+    if (badge.dataset.fam !== f) badge.dataset.fam = f
     // more than about 3 mph over
     const over = live.spd > cur + 1.4 ? 'over' : ''
     if (badge.dataset.over !== over) badge.dataset.over = over

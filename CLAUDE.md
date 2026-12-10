@@ -56,6 +56,11 @@ indent (`npx prettier --no-semi --single-quote --print-width 100 --arrow-parens 
 - **Add to Home Screen steps must fit every iPhone**: Safari with a Share
   button, Safari with only the three-dot button, and the Open as Web App
   switch. Check Apple's own page before rewording them.
+- **Every new gauge follows the looks and themes** (Tim, 2026-12-09): draw its
+  figures with `putV` so they take the plain, thin, dot-matrix or digital look,
+  give any picture a dot and a block version, colour it only with the theme
+  tokens, and give it a row under Settings › Style of each gauge. Check a new
+  gauge in Matrix, Digital and one 1980s theme before shipping.
 - **Colours follow the CiDR Lab palette** as `boondock_map/BRAND.md` sets it out
   (Tim, 2026-12-08): dark navy surfaces, cool blue text, CiDR red `#F9322B`
   for accents and alerts. Yellow only as an accent (warnings); purple only in
