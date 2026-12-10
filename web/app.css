@@ -543,6 +543,69 @@ main {
 .drive .prof {
   grid-column: span 4;
 }
+/* weather: its own row on the Drive page, only when switched on */
+.wx {
+  display: none;
+  grid-column: span 4;
+}
+.wxOn .drive {
+  grid-template-rows: minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 0.75fr) minmax(0, 0.8fr);
+}
+.wxOn .wx {
+  display: flex;
+}
+.wxRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: auto;
+  min-height: 0;
+}
+.wx .v {
+  flex: none;
+  font-size: 24px;
+  font-size: min(56cqh, 10cqw);
+  margin-top: 0;
+}
+#wxIco {
+  margin-right: 0.22em;
+}
+#wxIco svg {
+  vertical-align: -0.1em;
+}
+.wi {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tile[data-fam='thin'] .wi {
+  stroke-width: 1.1;
+}
+.gl.gb {
+  stroke-width: 0.9;
+  stroke-linecap: square;
+}
+.wxTxt {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-size: clamp(11px, 16cqh, 15px);
+  line-height: 1.2;
+  min-width: 0;
+}
+.wxTxt {
+  flex: 1;
+  max-height: 100%;
+  overflow: hidden;
+}
+.wxTxt span {
+  color: var(--dim);
+}
+.wx[data-old='old'] .wxRow {
+  opacity: 0.55;
+}
 .drive .sm .v {
   font-size: 24px;
   font-size: min(52cqh, 30cqw);

@@ -80,6 +80,13 @@
                 <div class="l">Grade</div>
                 <div class="v"><span class="grade">—</span><small>%</small></div>
               </div>
+              <div class="tile wx" id="wxTile">
+                <div class="l"><span>Weather here</span><span id="wxAge"></span></div>
+                <div class="wxRow">
+                  <div class="v"><span id="wxIco"></span><span id="wxT">—</span><small id="wxU">°F</small></div>
+                  <div class="wxTxt"><b id="wxSky"></b><span id="wxWind"></span></div>
+                </div>
+              </div>
             </div>
 
             <div class="page trail">
@@ -287,6 +294,13 @@
           ><span>Flip the screen, to reflect off the windshield</span><input type="checkbox" id="mirror"
         /></label>
         <label class="row"
+          ><span
+            >Show the weather<br /><small
+              >Needs signal. Sends your position, rounded to about a mile, to Open-Meteo</small
+            ></span
+          ><input type="checkbox" id="wx"
+        /></label>
+        <label class="row"
           ><span>Keep north at the top of the map</span><input type="checkbox" id="northUp"
         /></label>
         <label class="row"
@@ -431,6 +445,7 @@
           <label class="row"><span>Grade, climb and drop</span><select data-t="grade"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
           <label class="row"><span>Pitch and roll</span><select data-t="tilt"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
           <label class="row"><span>Fuel page</span><select data-t="fuel"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
+          <label class="row"><span>Weather</span><select data-t="wx"><option value="match">Match the speedometer</option><option value="plain">Plain</option><option value="thin">Thin</option><option value="matrix">Dot matrix</option><option value="digital">Digital</option></select></label>
           <label class="row"><span>Elevation chart</span><select data-t="prof"><option value="match">Match the speedometer</option><option value="plain">Smooth</option><option value="matrix">Dots</option><option value="digital">Bars</option></select></label>
         </div>
         <h3>Speed</h3>
@@ -670,7 +685,7 @@
           Dashboard turns an iPhone into an extra instrument panel for a car. It shows your speed,
           altitude and direction, how far the car is tilted, and a simple map of where you have
           driven. It can also record the road like a dashcam and keep a fuel log. There is no
-          account, and nothing leaves the phone.
+          account, and nothing leaves the phone unless you switch on the weather.
         </p>
 
         <h3>Getting started</h3>
@@ -817,6 +832,18 @@
           Settings. <b>Export track</b> saves the route as a GPX file that mapping apps can open.
         </p>
 
+        <h3>Weather</h3>
+        <p>
+          To see the weather where you are, open Settings and switch on <b>Show the weather</b>. A
+          tile on the Drive page then shows the temperature, the sky, the wind and the chance of
+          rain in the next three hours. The corner of the tile says how old the report is.
+        </p>
+        <p>
+          Weather needs signal. With no signal the tile keeps showing the last report. It is also
+          the one feature that sends anything from the phone: your position, rounded to about a
+          mile, goes to the forecast service Open-Meteo. Weather data by Open-Meteo.com.
+        </p>
+
         <h3>More than one vehicle</h3>
         <p>
           If you use Dashboard in more than one vehicle, set each one up under <b>Vehicle</b> at the
@@ -829,8 +856,8 @@
         <p>
           Dashboard is built for places without phone signal. After you have opened it once with
           signal, it runs without any. To check, open Settings and look under <b>About</b>: it says
-          whether the app is saved on this phone. Apple Maps, Google Maps and Suggest a change are
-          the only parts that need signal.
+          whether the app is saved on this phone. Apple Maps, Google Maps, the weather and Suggest
+          a change are the only parts that need signal.
         </p>
 
         <h3>Good to know</h3>

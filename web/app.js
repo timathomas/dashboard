@@ -10,6 +10,7 @@
 
 import { initDashcam } from './dashcam.js'
 import { initFuel } from './fuel.js'
+import { initWeather } from './weather.js'
 
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)]
@@ -53,6 +54,7 @@ const TILES = {
   grade: ['#gradeT1 .grade', '#gradeT2 .grade', '#asc', '#desc'],
   tilt: ['#pitch', '#roll'],
   fuel: ['#fAvg', '#fEst', '#fDist', '#fLaunch', '#fBrisk', '#fSpd'],
+  wx: ['#wxT'],
 }
 const tileFam = k => {
   const t = S.tiles[k]
@@ -186,6 +188,7 @@ const DEF = {
   noA2hs: false,
   odoU: 'km',
   tiles: {},
+  wx: false,
   alertMs: 29.06,
   beep: false,
   gmaxImp: 80,
@@ -231,6 +234,7 @@ const live = {
   g: null,
 }
 let fuel = null,
+  wx = null,
   altF = null,
   altRef = null,
   last = null,
@@ -1262,7 +1266,10 @@ function render() {
   // only the page on screen is drawn, and nothing behind Settings or the guide
   if (!S.solo && $('#sheet').hidden && $('#guide').hidden) {
     const pg = S.order[curPage]
-    if (pg === 'drive') drawProf()
+    if (pg === 'drive') {
+      drawProf()
+      wx.render()
+    }
     else if (pg === 'fuel' && fuel) fuel.render()
     else if (pg === 'nav') drawMap()
   }
@@ -1301,6 +1308,7 @@ function saveTrip() {
   LS.set('trip', T)
 }
 setInterval(saveTrip, 15000)
+setInterval(() => started && wx && wx.tick(), 5000)
 
 /* ---------- pages ---------- */
 const PAGES = { drive: 'Drive', trail: 'Trail', nav: 'Nav', cam: 'Cam', fuel: 'Fuel' }
@@ -1382,6 +1390,7 @@ function applyS() {
   document.documentElement.dataset.theme = S.theme
   document.body.classList.toggle('mirror', S.mirror)
   document.body.classList.toggle('solo', S.solo)
+  document.body.classList.toggle('wxOn', S.wx)
   $$('.seg').forEach(sg =>
     $$(`.seg[data-k=${sg.dataset.k}] button`).forEach(b =>
       b.classList.toggle('on', S[sg.dataset.k] === b.dataset.v),
@@ -1394,7 +1403,7 @@ function applyS() {
   $('#tripU').textContent = u.distL
   $('#alert').value = Math.round(S.alertMs * u.spd)
   $('#gmax').value = gMax()
-  ;['mirror', 'solo', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+  ;['mirror', 'solo', 'wx', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
     k => ($('#' + k).checked = !!S[k]),
   )
   $('#pitchWarn').value = S.pitchWarn
@@ -1427,7 +1436,7 @@ $$('.seg button').forEach(
       applyS()
     }),
 )
-;['mirror', 'solo', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+;['mirror', 'solo', 'wx', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
   k =>
     ($('#' + k).onchange = e => {
       S[k] = e.target.checked
@@ -1745,6 +1754,17 @@ fuel = initFuel({
   openSheet: () => ($('#sheet').hidden = false),
   dbName: PFX + 'fuelpix',
   show: (sel, v) => putV(sel, v, 'fuel'),
+})
+wx = initWeather({
+  S,
+  GS,
+  live,
+  hav,
+  card,
+  put,
+  DEMO,
+  fam: () => tileFam('wx'),
+  show: (sel, v) => putV(sel, v, 'wx'),
 })
 applyOrder()
 applyS()

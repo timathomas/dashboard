@@ -32,6 +32,10 @@ indent (`npx prettier --no-semi --single-quote --print-width 100 --arrow-parens 
   adding only if it does work the app cannot do in a few lines.
   The one so far is Tesseract.js, vendored in `web/vendor/tesseract/`, which
   reads the odometer from a photo; it loads after Start and is not in `SHELL`.
+- **Nothing leaves the phone, with one opt-in exception**: the weather tile
+  (`web/weather.js`, off by default) sends the position rounded to two decimal
+  places to Open-Meteo. Any new outside request needs the same: off by
+  default, said plainly in Settings and the guide.
 - **Bump `CACHE` in `web/sw.js` whenever the `SHELL` list changes**, so phones
   drop the old copy.
 - **Every feature request goes into `VISION.md`'s backlog table**, logged when

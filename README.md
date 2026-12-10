@@ -30,6 +30,13 @@ works with no signal after the first visit.
   and Loader; thin with Dial, Words and Line; plain with the rest. The
   elevation chart follows too, as dots or bars. Settings › Style of each
   gauge has a menu per gauge to override this and mix looks.
+- **Weather (off by default):** Settings › Show the weather adds a tile to the
+  Drive page with temperature, sky, wind and the chance of rain or snow in the
+  next three hours, and how old the report is. Its picture follows the gauge
+  looks: a line drawing, a dot-matrix cloud whose rain falls as dots, or a
+  blocky LCD pictogram. It is the one feature that sends anything out: the
+  position, rounded to two decimal places (about a mile), goes to Open-Meteo.
+  Weather data by Open-Meteo.com, CC BY 4.0.
 - **Vehicles:** Settings › Vehicle adds, renames and removes vehicles. Each
   keeps its own settings, level setting, trip, fuel log and fill-up photos;
   destinations and dashcam clips are shared. The Start screen has a menu to
@@ -120,6 +127,8 @@ vehicle under the `dash.` prefix and each later one under `dash.v.<id>.`.
   the README there).
 - `web/guide/` holds the pictures in the guide. `scripts/guide_shots.py`
   retakes them from the demo drive; run it after a page changes its look.
+- `web/weather.js` fetches and draws the weather; its header gives the rules
+  for when it asks and what it sends.
 - `web/sw.js` caches the app for offline use: every file, the page included,
   is served from the cache first and refreshed in the background, so a push
   shows on the second launch after it. Bump `CACHE` there when the file list
@@ -134,6 +143,10 @@ To run it on the Mac: `python3 -m http.server 5199 -d web`, then open
 GPS only works from the Pages address.
 
 ## Limits
+
+- **Weather has not been run against the live service.** The build machine
+  could not reach Open-Meteo, so the tile was tested with a stand-in reply in
+  the documented shape. Open-Meteo's free service is for non-commercial use.
 
 - **Older iPhones are untested.** The layout uses features from iOS 16. Plain
   fallbacks are in the stylesheet for older versions, but they have not been
