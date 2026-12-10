@@ -458,8 +458,7 @@ main {
   display: none !important;
 }
 .page.zoom > .big {
-  grid-column: 1;
-  grid-row: 1;
+  grid-area: 1 / 1 / auto / auto !important;
 }
 .tile.big .l {
   font-size: 16px;
@@ -669,41 +668,93 @@ main {
   box-shadow: inset 0 0 0 2px var(--bad);
 }
 .drive {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 0.8fr);
 }
 .drive .alt,
 .drive .hdg {
+  grid-column: span 4;
+}
+.drive .sm {
   grid-column: span 2;
 }
 .drive .prof {
-  grid-column: span 4;
+  grid-column: span 8;
 }
-/* weather: its own row on the Drive page, only when switched on */
+/* Weather, only when switched on: a small box between altitude and heading, showing a picture
+   and the temperature. Tap it to enlarge it and read the rest. */
 .wx {
   display: none;
-  grid-column: span 4;
 }
-.wxOn .drive {
-  grid-template-rows: minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 0.75fr) minmax(0, 0.8fr);
+.wxOn .drive .alt {
+  grid-area: 1 / 1 / auto / span 3;
 }
-.wxOn .wx {
+.wxOn .drive .wx {
   display: flex;
+  grid-area: 1 / 4 / auto / span 2;
+  padding: 8px 6px;
+  align-items: center;
+}
+.wxOn .drive .hdg {
+  grid-area: 1 / 6 / auto / span 3;
+}
+/* the altitude figure keeps its size in the narrower box */
+.wxOn .drive .alt:not(.big) .v {
+  font-size: min(46cqh, 31cqw);
+}
+.wx .l {
+  align-self: stretch;
+  justify-content: center;
 }
 .wxRow {
   display: flex;
-  align-items: flex-end;
-  gap: 14px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   margin-top: auto;
   min-height: 0;
 }
 .wx .v {
   flex: none;
-  font-size: 24px;
-  font-size: min(56cqh, 10cqw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12em;
+  font-size: 22px;
+  font-size: min(30cqh, 30cqw);
   margin-top: 0;
 }
+.wx .v small {
+  display: none;
+}
+.wx:not(.big) :is(.wxTxt, #wxAge) {
+  display: none;
+}
+.wxOn .drive .wx.big {
+  align-items: stretch;
+  padding: 8px 12px;
+}
+.wx.big .l {
+  justify-content: space-between;
+}
+.wx.big .wxRow {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 14px;
+}
+.wx.big .v {
+  flex-direction: row;
+  align-items: baseline;
+}
+.wx.big .v small {
+  display: inline;
+}
 #wxIco {
+  font-size: 1.15em;
+  line-height: 1;
+}
+.wx.big #wxIco {
+  font-size: 1em;
   margin-right: 0.22em;
 }
 #wxIco svg {

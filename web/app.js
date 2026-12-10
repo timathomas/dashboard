@@ -193,6 +193,7 @@ const DEF = {
   wx: false,
   turns: false,
   limit: false,
+  hdgLead: 'card', // the large part of the heading: compass point, or degrees
   speak: true,
   cycle: null, // themes the moon button steps through; null means all of them
   alertMs: 29.06,
@@ -1225,8 +1226,9 @@ function render() {
   putV('#altBig', altT, 'alt')
   put('#altAcc', live.altAcc ? '±' + Math.round(live.altAcc * u.alt) + ' ' + u.altL : '')
   const hd = curHdg()
-  // seven segments cannot spell a compass point, so that look leads with the degrees
-  const hDig = tileFam('hdg') === 'digital',
+  // degrees lead when asked for in Settings, and always in the digital look, since seven
+  // segments cannot spell a compass point
+  const hDig = S.hdgLead === 'deg' || tileFam('hdg') === 'digital',
     hDeg = hd.h == null ? '' : String(Math.round(hd.h) % 360).padStart(3, '0') + '°',
     hCard = hd.h == null ? '' : card(hd.h)
   putV('#hdgC', hd.h == null ? '—' : hDig ? hDeg : hCard, 'hdg')

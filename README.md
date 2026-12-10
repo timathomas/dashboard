@@ -30,9 +30,10 @@ works with no signal after the first visit.
   and Loader; thin with Dial, Words and Line; plain with the rest. The
   elevation chart follows too, as dots or bars. Settings › Style of each
   gauge has a menu per gauge to override this and mix looks.
-- **Weather (off by default):** Settings › Show the weather adds a tile to the
-  Drive page with temperature, sky, wind and the chance of rain or snow in the
-  next three hours, and how old the report is. Its picture follows the gauge
+- **Weather (off by default):** Settings › Show the weather adds a small box
+  to the Drive page, between altitude and heading, with a picture of the sky
+  and the temperature. Tapped, it enlarges to show wind, the chance of rain or
+  snow in the next three hours, and how old the report is. Its picture follows the gauge
   looks: a line drawing, a dot-matrix cloud whose rain falls as dots, or a
   blocky LCD pictogram. It is the one feature that sends anything out: the
   position, rounded to two decimal places (about a mile), goes to Open-Meteo.
@@ -59,7 +60,8 @@ works with no signal after the first visit.
 - **Speedometer only:** a setting that hides the pages so the dial fills the
   screen.
 - **Drive page:** altitude with its accuracy, heading (GPS course when moving,
-  compass when stopped), the trip's elevation profile, trip distance, moving
+  compass when stopped; Settings chooses whether the compass point or the
+  degrees is the large figure), the trip's elevation profile, trip distance, moving
   time, average speed, and grade.
 - **Trail page:** pitch and roll with warning angles, climb and drop totals,
   and grade.
