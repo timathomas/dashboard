@@ -611,6 +611,21 @@ let gLit = -1,
   gStyle = 'dot',
   gNode = null,
   gLast = ''
+// The layer turns about a point of the dial. The dial is fitted into its box, so that point is
+// worked out in pixels, here and whenever the box changes size.
+let pivot = null,
+  gSc = 1 // screen pixels per unit of the dial's drawing
+function setPivot() {
+  const box = $('#speedBox'),
+    w = box.clientWidth,
+    h = box.clientHeight,
+    sc = Math.min(w / 300, h / 290) || 1
+  gSc = sc
+  gLast = '' // the Tape's slide is in pixels, so it is worked out again at the new size
+  if (!pivot) return
+  $('#gLayer').style.transformOrigin =
+    `${(w / 2 + (pivot[0] - 150) * sc).toFixed(1)}px ${(h / 2 + (pivot[1] - 145) * sc).toFixed(1)}px`
+}
 function buildGauge() {
   const g = GLAY[S.gauge] ? S.gauge : 'dot',
     L = GLAY[g],
@@ -638,7 +653,10 @@ function buildGauge() {
       return `<line class="${cls}" x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}"/>`
     }
   let s = '',
-    x = ''
+    x = '',
+    lay = '',
+    under = false
+  pivot = null
   if (g === 'classic') {
     for (let v = 0; v <= max; v += mn) {
       const a = 225 - (270 * v) / max,
@@ -654,7 +672,8 @@ function buildGauge() {
     // the app icon: one arc, and a red dot riding it at the current speed
     x = `<path class="gArc" d="${d}"/>`
     if (hasAl) x += radial(225 - (270 * al) / max, r + 12, r + 22, 'gAl')
-    x += `<circle id="gDot" class="gDot" cx="${f1(x0)}" cy="${f1(y0)}" r="13"/>`
+    lay = `<circle class="gDot" cx="${f1(x0)}" cy="${f1(y0)}" r="13"/>`
+    pivot = [150, 150]
   } else if (g === 'line') {
     x = `<path class="gLineBg" d="M30 246H270"/><path id="gLine" class="gLine" pathLength="1000" stroke-dasharray="0 1000" d="M30 246H270"/>`
     if (hasAl) {
@@ -674,22 +693,23 @@ function buildGauge() {
     x = `<circle class="gRing" cx="150" cy="134" r="124"/>`
     if (hasAl)
       x += `<circle class="gRing al" cx="150" cy="134" r="${f1(124 * (BLOOM0 + ((1 - BLOOM0) * al) / max))}"/>`
-    x += `<circle id="gBloom" class="gBloom" cx="150" cy="134" r="124"/>`
+    lay = `<circle class="gBloom" cx="150" cy="134" r="124"/>`
+    pivot = [150, 134]
+    under = true
   } else if (g === 'tape') {
     // a ruler that slides under a fixed pointer, like the heading tape
     tapePx = 40 / mj
-    x = '<g mask="url(#tapeMask)"><g id="gTape" class="gTape">'
     for (let v = 0; v <= max; v += mn) {
       const tx = f1(150 + v * tapePx),
         isM = v % mj === 0
-      x += `<line class="tick${isM ? ' mj' : ''}" x1="${tx}" y1="212" x2="${tx}" y2="${isM ? 231 : 223}"/>`
-      if (isM) x += `<text class="tl" x="${tx}" y="250">${v}</text>`
+      lay += `<line class="tick${isM ? ' mj' : ''}" x1="${tx}" y1="212" x2="${tx}" y2="${isM ? 231 : 223}"/>`
+      if (isM) lay += `<text class="tl" x="${tx}" y="250">${v}</text>`
     }
     if (hasAl) {
       const tx = f1(150 + al * tapePx)
-      x += `<line class="gAl" x1="${tx}" y1="210" x2="${tx}" y2="235"/>`
+      lay += `<line class="gAl" x1="${tx}" y1="210" x2="${tx}" y2="235"/>`
     }
-    x += '</g></g><path class="gPtr" d="M150 207l-8-12h16z"/>'
+    x = '<path class="gPtr" d="M150 207l-8-12h16z"/>'
   } else if (g === 'matrix') {
     // the speed in dot-matrix digits on a grid of unlit dots
     x = '<g id="gMx">'
@@ -746,7 +766,8 @@ function buildGauge() {
     }
     const [hx, hy] = P(225, 96),
       [qx, qy] = P(45, 20)
-    x += `<g id="gDl" class="dlHand"><line x1="${f1(qx)}" y1="${f1(qy)}" x2="${f1(hx)}" y2="${f1(hy)}"/><circle cx="150" cy="128" r="8"/></g>`
+    lay = `<g class="dlHand"><line x1="${f1(qx)}" y1="${f1(qy)}" x2="${f1(hx)}" y2="${f1(hy)}"/><circle cx="150" cy="128" r="8"/></g>`
+    pivot = [150, 128]
   } else if (g === 'digital') {
     // a digital dash: slanted seven-segment figures over a rising bar of blocks
     const w = 54,
@@ -776,16 +797,24 @@ function buildGauge() {
   }
   $('#ticks').innerHTML = s
   $('#gfx').innerHTML = x
+  // The part that moves (dot, hand or disc) is drawn on its own layer over the dial and the
+  // whole layer is turned or scaled. The browser can do that without laying the dial out
+  // again on every frame, which moving a piece inside the dial's own drawing forces.
+  const layer = $('#gLayer')
+  layer.innerHTML = lay
+  layer.style.transform = ''
+  $('#gWrap').className = 'gWrap' + (under ? ' under' : '') + (g === 'tape' ? ' fade' : '')
+  setPivot()
   gLit = -1
   gLast = ''
   gStyle = g
   gNode = $(
     {
       classic: '#arcFg',
-      dot: '#gDot',
+      dot: '#gLayer',
       line: '#gLine',
-      bloom: '#gBloom',
-      tape: '#gTape',
+      bloom: '#gLayer',
+      tape: '#gLayer',
       ticks: '#gTicks',
       matrix: '#gMx',
       grid: '#gGd',
@@ -793,7 +822,7 @@ function buildGauge() {
       loader: '#gLd',
       words: '#gWd',
       sweep: '#gSw',
-      dial: '#gDl',
+      dial: '#gLayer',
       digital: '#gDg',
     }[g] || '#gauge',
   )
@@ -901,7 +930,7 @@ function drawGauge(v) {
       : g === 'bloom'
         ? `scale(${(BLOOM0 + (1 - BLOOM0) * f).toFixed(3)})`
         : g === 'tape'
-          ? `translateX(${(-f * max * tapePx).toFixed(1)}px)`
+          ? `translateX(${(-f * max * tapePx * gSc).toFixed(1)}px)`
           : `${(f * 1000).toFixed(1)} 1000`
   if (val === gLast) return
   gLast = val
@@ -1432,6 +1461,7 @@ addEventListener('keydown', e => {
 })
 addEventListener('resize', () => {
   track.scrollLeft = curPage * track.clientWidth
+  setPivot()
 })
 
 /* ---------- settings UI ---------- */

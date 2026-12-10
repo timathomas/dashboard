@@ -244,10 +244,41 @@ main {
   stroke-width: 10;
   stroke-linecap: round;
 }
-#gfx .gDot {
-  fill: var(--acc);
-  transform-origin: 150px 150px;
+/* the moving part of the Dot, Dial, Bloom and Tape speedometers, on its own layer (see
+   buildGauge) */
+.gWrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.gWrap.under {
+  z-index: 0;
+}
+/* the Tape fades out toward both edges */
+.gWrap.fade {
+  -webkit-mask-image: linear-gradient(to right, transparent 8%, #000 36%, #000 64%, transparent 92%);
+  mask-image: linear-gradient(to right, transparent 8%, #000 36%, #000 64%, transparent 92%);
+}
+.gLayer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
   transition: transform 0.25s linear;
+  will-change: transform;
+}
+#gauge {
+  position: relative;
+  z-index: 1;
+}
+.gDot {
+  fill: var(--acc);
 }
 .gAl {
   stroke: var(--bad);
@@ -288,16 +319,11 @@ main {
   stroke-dasharray: 2 7;
   stroke-linecap: round;
 }
-#gfx .gBloom {
+.gBloom {
   fill: var(--line);
   fill: color-mix(in srgb, var(--arc) 20%, transparent);
-  transform-origin: 150px 134px;
-  transition: transform 0.25s linear;
 }
-.gTape {
-  transition: transform 0.25s linear;
-}
-#gfx .tl {
+.gLayer .tl {
   fill: var(--dim);
 }
 #gfx .gPtr {
@@ -324,16 +350,12 @@ main {
 #gfx .dlAl {
   fill: var(--bad);
 }
-.dlHand {
-  transform-origin: 150px 128px;
-  transition: transform 0.25s linear;
-}
 .dlHand line {
   stroke: var(--acc);
   stroke-width: 4;
   stroke-linecap: round;
 }
-#gfx .dlHand circle {
+.dlHand circle {
   fill: var(--acc);
 }
 #gauge[data-g='dial'] :is(#spd, #spdU) {
@@ -427,7 +449,7 @@ main {
 .over .gT.on {
   stroke: var(--bad);
 }
-.over #gfx .gBloom {
+.over .gBloom {
   fill: var(--line);
   fill: color-mix(in srgb, var(--bad) 26%, transparent);
 }

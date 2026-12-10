@@ -39,6 +39,13 @@ There is no build, so the check is the page itself.
    `context.set_offline(True)` in Playwright and load the page again. Without
    `?sw` a localhost run has no worker and never serves a stale copy.
 
+9. Speed: on the `?demo` drive, watch 6 s per page with a MutationObserver on
+   `document.body` and CDP `Performance.getMetrics` (ScriptDuration,
+   LayoutDuration, RecalcStyleDuration), with `Emulation.setCPUThrottlingRate`
+   at 4 to make a cost show. Expect about 12–35 page changes a second. A
+   moving part animated inside `#gauge` shows up as layout time over a second
+   per 6 s; put it on `#gLayer` instead (see `buildGauge`).
+
 Only the phone in the Jimny can answer: inclinometer signs in the mount,
 compass bias, GPS altitude accuracy, and Split View on the iPhone Duo. Say so
 rather than calling them verified.
