@@ -76,6 +76,12 @@ works with no signal after the first visit.
   (blue-green on black) and Amber (instrument lighting at night). The moon button
   steps through them; Settings › Themes on the moon button picks which ones. A mirrored mode for a windshield
   reflection.
+- **Your colors:** take a photo of the car's own dashboard and the app picks a
+  background, boxes, writing and a highlight colour from it (grouped on the
+  phone, the photo not kept), or set each colour by hand or by tapping the
+  photo. The writing is checked for contrast and can be fixed in one tap;
+  warning, alert and good colours stay yellow, red and green. Saved per vehicle
+  and shown as Your colors under Theme and on the moon button.
 - **GPX export** of the trip's track.
 - **Fuel page:** log each fill-up (the Jimny's odometer in km and the fuel
   added) for measured mpg, full tank to full tank. Alongside it, an estimated
@@ -140,6 +146,8 @@ vehicle under the `dash.` prefix and each later one under `dash.v.<id>.`.
 - `web/index.html` is the page; `web/app.css` holds the styles and the three
   themes; `web/app.js` holds everything else, in labelled sections, except the
   dashcam, which is `web/dashcam.js`.
+- `web/colors.js` makes the Your colors theme: reads the photo, picks the
+  colours and runs the screen for changing them; its header gives the rules.
 - `web/fuel.js` is the fill-up log and the fuel model; its header says how the
   estimate is built and which of its numbers are assumed.
 - `web/fuelpix.js` takes, reads and stores the fill-up photos, using the

@@ -13,6 +13,7 @@ import { initFuel } from './fuel.js'
 import { initWeather } from './weather.js'
 import { initRoute } from './route.js'
 import { initLimit } from './limit.js'
+import { initColors, paintCustom } from './colors.js'
 
 const $ = s => document.querySelector(s),
   $$ = s => [...document.querySelectorAll(s)]
@@ -196,6 +197,7 @@ const DEF = {
   hdgLead: 'card', // the large part of the heading: compass point, or degrees
   speak: true,
   cycle: null, // themes the moon button steps through; null means all of them
+  custom: null, // Your colors: { bg, panel, ink, acc }, from a photo of the dashboard or chosen
   alertMs: 29.06,
   beep: false,
   gmaxImp: 80,
@@ -1467,6 +1469,11 @@ addEventListener('resize', () => {
 /* ---------- settings UI ---------- */
 function applyS() {
   document.documentElement.dataset.theme = S.theme
+  paintCustom(S.custom, S.theme === 'custom')
+  // the map reads its colours from the page, so a colour change must reach it
+  for (const k in cssC) delete cssC[k]
+  mapKey = null
+  $('#cycleSel [data-v=custom]').hidden = !S.custom
   document.body.classList.toggle('mirror', S.mirror)
   document.body.classList.toggle('solo', S.solo)
   document.body.classList.toggle('wxOn', S.wx)
@@ -1548,7 +1555,11 @@ $('#speedBox').onclick = () => {
   saveS()
   applyS()
 }
-const allThemes = () => $$('.seg[data-k=theme] button').map(b => b.dataset.v)
+// Your colors joins the moon button only once it has been set up
+const allThemes = () =>
+  $$('.seg[data-k=theme] button')
+    .map(b => b.dataset.v)
+    .filter(v => v !== 'custom' || S.custom)
 function cycleList() {
   const all = allThemes(),
     pick = all.filter(v => (S.cycle || all).includes(v))
@@ -1566,6 +1577,14 @@ $$('#cycleSel button').forEach(
       applyS()
     }),
 )
+const colors = initColors({ S, saveS, applyS })
+// choosing Your colors before any are set opens the screen for setting them
+$('.seg[data-k=theme] [data-v=custom]').onclick = () => {
+  if (!S.custom) return colors.open()
+  S.theme = 'custom'
+  saveS()
+  applyS()
+}
 $('#themeBtn').onclick = () => {
   // the moon steps through the chosen themes, in the order Settings lists them; from a
   // theme outside that set it goes to the first one in it

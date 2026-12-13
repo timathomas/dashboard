@@ -298,13 +298,21 @@
           </div>
         </div>
         <div class="row">
-          <span>Theme</span>
+          <span class="keep">Theme</span>
           <div class="seg wrap" data-k="theme">
             <button data-v="dark">Dark</button><button data-v="light">Light</button
             ><button data-v="red">Night red</button><button data-v="studio">Studio</button
             ><button data-v="lcd">LCD</button><button data-v="vfd">Glow</button
-            ><button data-v="amber">Amber</button>
+            ><button data-v="amber">Amber</button><button data-v="custom">Your colors</button>
           </div>
+        </div>
+        <div class="row">
+          <span
+            >Your colors<br /><small
+              >Take a photo of your car's dashboard to match its colors, or pick your own</small
+            ></span
+          >
+          <button class="btn" id="cOpen">Set colors</button>
         </div>
         <div class="row">
           <span
@@ -316,7 +324,7 @@
             <button data-v="dark">Dark</button><button data-v="light">Light</button
             ><button data-v="red">Night red</button><button data-v="studio">Studio</button
             ><button data-v="lcd">LCD</button><button data-v="vfd">Glow</button
-            ><button data-v="amber">Amber</button>
+            ><button data-v="amber">Amber</button><button data-v="custom">Your colors</button>
           </div>
         </div>
         <label class="row"
@@ -894,11 +902,22 @@
 
         <h3>Display</h3>
         <p>
-          There are seven themes: dark, light, a dim red for night driving, and four looks from
+          There are seven themes, plus your own colors: dark, light, a dim red for night driving, and four looks from
           the 1980s called Studio, LCD, Glow and Amber. Each tap of the moon button moves to the
           next one. To keep that short, open Settings and find <b>Themes on the moon button</b>:
           tap a theme to add it or take it out, and the moon button steps through only the ones
           you picked. To go straight to any theme, choose it under <b>Theme</b>.
+        </p>
+        <p>
+          You can also make the app match your car. Open Settings and tap <b>Set colors</b> next
+          to <b>Your colors</b>. Tap <b>Take a photo</b> and photograph your car's dashboard:
+          Dashboard picks a background, boxes, writing and a highlight color from the photo. To
+          change one, tap it in the list, then tap the spot in the photo with the color you want,
+          or tap its color square to choose any color. Tap <b>Save</b>. The photo stays on the
+          phone and is not kept.
+        </p>
+        <img src="guide/colors.png" alt="Choosing your own colors from a photo" loading="lazy" width="585" height="918" />
+        <p>
           Settings also lets you change units and flip the screen for reflecting off the
           windshield.
         </p>
@@ -972,6 +991,64 @@
           <li>The fuel estimate and the grade figure are guides, not exact measurements.</li>
           <li>After an update, the new version appears the second time you open the app.</li>
         </ul>
+      </div>
+    </div>
+    <div class="overlay" id="colors" hidden>
+      <div class="sheetIn">
+        <header>
+          <h2>Your colors</h2>
+          <span class="cHead">
+            <button class="btn" id="cCancel">Cancel</button>
+            <button class="btn primary" id="cDone">Save</button>
+          </span>
+        </header>
+        <p class="note">
+          Take a photo of your car's dashboard, with the lights on if you drive at night.
+          Dashboard picks a background, boxes, writing and a highlight color from it. The photo
+          stays on this phone and is not kept.
+        </p>
+        <div class="tripBtns">
+          <button class="btn" id="cTake">Take a photo</button>
+          <button class="btn" id="cChoose">Choose a photo</button>
+        </div>
+        <input type="file" accept="image/*" capture="environment" id="cCam" hidden />
+        <input type="file" accept="image/*" id="cLib" hidden />
+        <p class="note" id="cNote"></p>
+        <canvas id="cPhoto" hidden></canvas>
+        <p class="note" id="cTap" hidden>
+          To change one color, tap it in the list below, then tap the spot in the photo that has
+          the color you want.
+        </p>
+        <div id="cRoles">
+          <div class="cRole row" data-r="bg">
+            <span>Background<br /><small>Behind everything</small></span>
+            <input type="color" aria-label="Background color" />
+          </div>
+          <div class="cRole row" data-r="panel">
+            <span>Boxes<br /><small>Behind each gauge</small></span>
+            <input type="color" aria-label="Box color" />
+          </div>
+          <div class="cRole row" data-r="ink">
+            <span>Writing<br /><small>Numbers, words and the speed arc</small></span>
+            <input type="color" aria-label="Writing color" />
+          </div>
+          <div class="cRole row" data-r="acc">
+            <span>Highlight<br /><small>Buttons, the needle and pins</small></span>
+            <input type="color" aria-label="Highlight color" />
+          </div>
+        </div>
+        <div class="cWarn" id="cWarn" hidden>
+          <p class="note" id="cWarnT"></p>
+          <button class="btn" id="cFix">Make it easier to read</button>
+        </div>
+        <div class="tripBtns">
+          <button class="btn" id="cRedo" hidden>Use the photo's colors again</button>
+        </div>
+        <p class="note">
+          Warnings stay yellow, alerts red and good news green, so they keep their meaning. Each
+          vehicle keeps its own colors. Choose <b>Your colors</b> under Theme to go back to them
+          later.
+        </p>
       </div>
     </div>
     <script type="module" src="app.js"></script>

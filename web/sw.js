@@ -14,7 +14,7 @@
  * Bump CACHE on any change to the SHELL list.
  */
 
-const CACHE = 'dashboard-shell-v19'
+const CACHE = 'dashboard-shell-v20'
 
 const SHELL = [
   './',
@@ -27,6 +27,7 @@ const SHELL = [
   './weather.js',
   './route.js',
   './limit.js',
+  './colors.js',
   './manifest.webmanifest',
   './icons/icon-32.png',
   './icons/icon-192.png',
@@ -39,6 +40,7 @@ const SHELL = [
   './guide/cam.png',
   './guide/fuel.png',
   './guide/order.png',
+  './guide/colors.png',
 ]
 
 self.addEventListener('install', (e) => {

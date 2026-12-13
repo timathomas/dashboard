@@ -1815,3 +1815,61 @@ input[type='checkbox'] {
   flex: 1;
   min-width: 0;
 }
+
+/* Your colors: the photo, the four colour rows and the save and cancel pair */
+.row > .keep,
+#cOpen {
+  flex-shrink: 0;
+}
+.cHead {
+  display: flex;
+  gap: 8px;
+}
+#cPhoto {
+  display: block;
+  max-width: 100%;
+  max-height: 46vh;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  margin: 8px 0;
+  cursor: crosshair;
+}
+#cPhoto[hidden] {
+  display: none;
+}
+.cRole {
+  cursor: pointer;
+  border-left: 4px solid transparent;
+  padding-left: 10px;
+}
+.cRole.on {
+  border-left-color: var(--acc);
+}
+.cRole input[type='color'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 52px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+.cRole input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.cRole input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 8px;
+}
+.cWarn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cWarn[hidden] {
+  display: none;
+}

@@ -67,6 +67,9 @@ indent (`npx prettier --no-semi --single-quote --print-width 100 --arrow-parens 
   special cases. The tokens live at the top of `web/app.css`.
   The four 1980s themes (Studio, LCD, Glow, Amber) are optional extras Tim
   asked for (2026-12-09) and keep their own colours; the default stays CiDR.
+  Your colors (`web/colors.js`, Tim, 2026-12-12) takes its palette from the
+  driver's photo of their own dashboard or their own picks, so the palette rule
+  does not bind it; only warning, alert and good keep their usual colours.
 
 ## Repo orientation
 
