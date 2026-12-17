@@ -12,12 +12,22 @@
  *
  * Audio is off by default: Washington needs everyone's consent to record a
  * private conversation.
+ *
+ * Wide view records through the ultra wide lens (the Camera app's 0.5x) where
+ * the phone has one, so more of the road is in the picture. Safari names the
+ * cameras in the phone's language and gives no other way to tell them apart,
+ * so the lens is found by the word for "ultra" in its name. A phone with no
+ * such lens, or a name this does not know, keeps the ordinary back camera.
  */
 
 const SEG_MS = 60_000
 const KEEP = 30
 const AFTER_MS = 30_000 // keep recording this long into the next clip after a jolt
 const COOLDOWN_MS = 15_000
+// "Back Ultra Wide Camera" on a phone set to English. The other words are the
+// usual ones for an ultra wide lens in Chinese and Japanese (超), Korean and
+// Russian; Apple's own names in those languages have not been seen.
+const ULTRA = /ultra|超|울트라|сверхшир/i
 
 const $ = s => document.querySelector(s)
 
@@ -70,21 +80,64 @@ export function initDashcam({ S, saveS, live, U, goPage }) {
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`
   }
 
+  // The back camera, or the one camera named by id.
+  const open = id =>
+    navigator.mediaDevices.getUserMedia({
+      video: {
+        ...(id ? { deviceId: { exact: id } } : { facingMode: { ideal: 'environment' } }),
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        frameRate: { ideal: 30 },
+      },
+      audio: !!S.camAudio,
+    })
+  const shut = s => s.getTracks().forEach(t => t.stop())
+
+  // Swap the stream for the ultra wide back lens if the phone has one. The
+  // names are only filled in once the camera is allowed, hence after open().
+  // iOS runs one camera at a time, so the first is shut before the next opens.
+  async function widen(s) {
+    let ids = []
+    try {
+      const cur = s.getVideoTracks()[0].getSettings().deviceId
+      ids = (await navigator.mediaDevices.enumerateDevices())
+        .filter(d => d.kind === 'videoinput' && ULTRA.test(d.label))
+        .map(d => d.deviceId)
+      if (ids.includes(cur)) ids = []
+    } catch (e) {}
+    for (const id of ids) {
+      shut(s)
+      s = null
+      try {
+        const w = await open(id)
+        // an iPad has an ultra wide camera on the front too
+        const face = w.getVideoTracks()[0].getSettings().facingMode
+        if (!face || face === 'environment') return zoomOut(w)
+        shut(w)
+      } catch (e) {}
+    }
+    return zoomOut(s || (await open()))
+  }
+
+  // A camera that can zoom is set to its widest.
+  async function zoomOut(s) {
+    try {
+      const tr = s.getVideoTracks()[0]
+      const z = tr.getCapabilities().zoom
+      if (z && tr.getSettings().zoom > z.min)
+        await tr.applyConstraints({ advanced: [{ zoom: z.min }] })
+    } catch (e) {}
+    return s
+  }
+
   async function start() {
     if (mime === null) return status('This browser cannot record video')
     want = true
     S.camOn = true
     saveS()
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: 'environment' },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          frameRate: { ideal: 30 },
-        },
-        audio: !!S.camAudio,
-      })
+      stream = await open()
+      if (S.camWide) stream = await widen(stream)
     } catch (e) {
       want = false
       S.camOn = false
@@ -369,16 +422,22 @@ export function initDashcam({ S, saveS, live, U, goPage }) {
     render()
   }
 
+  // Close the clip being recorded and open the camera afresh.
+  function restart() {
+    clearTimeout(segTimer)
+    if (rec && rec.state !== 'inactive') rec.stop()
+    if (stream) shut(stream)
+    start()
+  }
+
   // iOS stops the camera when the app leaves the screen; pick it back up.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !want) return
     const tr = stream && stream.getVideoTracks()[0]
-    if (!tr || tr.readyState === 'ended') {
-      clearTimeout(segTimer)
-      if (rec && rec.state !== 'inactive') rec.stop()
-      start()
-    }
+    if (!tr || tr.readyState === 'ended') restart()
   })
+  // app.js saves the switch; a running dashcam changes lens straight away.
+  $('#camWide').addEventListener('change', () => want && restart())
 
   render()
   return { start, stop, render, resume: () => S.camOn && start() }

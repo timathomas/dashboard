@@ -213,6 +213,7 @@ const DEF = {
   jolt: true,
   joltG: '3',
   camAudio: false,
+  camWide: true,
 }
 const S = Object.assign({}, DEF, LS.get('settings', {}))
 const saveS = () => LS.set('settings', S)
@@ -1490,7 +1491,7 @@ function applyS() {
   $('#tripU').textContent = u.distL
   $('#alert').value = Math.round(S.alertMs * u.spd)
   $('#gmax').value = gMax()
-  ;['mirror', 'solo', 'wx', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+  ;['mirror', 'solo', 'wx', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio', 'camWide'].forEach(
     k => ($('#' + k).checked = !!S[k]),
   )
   $('#pitchWarn').value = S.pitchWarn
@@ -1523,7 +1524,7 @@ $$('.seg button').forEach(
       applyS()
     }),
 )
-;['mirror', 'solo', 'wx', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio'].forEach(
+;['mirror', 'solo', 'wx', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio', 'camWide'].forEach(
   k =>
     ($('#' + k).onchange = e => {
       S[k] = e.target.checked

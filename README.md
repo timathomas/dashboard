@@ -98,7 +98,10 @@ works with no signal after the first visit.
   default with a button to turn it off, locks the clip before, during and after
   a sudden jolt (2, 3 or 4 g, set in Settings) so it isn't overwritten.
   **Save this moment** does the same by hand. Each locked incident has a
-  **Save to Photos** button. Audio is off by default.
+  **Save to Photos** button. Audio is off by default. **Wide view** (Settings ›
+  Dashcam, on by default) records through the ultra wide lens on iPhones that
+  have one, for a wider field of view; other phones keep the ordinary back
+  camera.
 - **Page order:** Settings › Order of the pages moves Drive, Trail, Nav, Cam
   and Fuel into any order, with Move up and Move down buttons.
 - **In-app guide:** Settings › About › How to use Dashboard, written for any
@@ -221,7 +224,8 @@ GPS only works from the Pages address.
   for one tap. Recording also stops when Dashboard leaves the screen, and the
   browser can clear stored clips if the phone runs short of space.
 - Not yet checked on the phone in the Jimny: the inclinometer's signs,
-  compass bias in the mount, the dashcam in Split View, and how hard a jolt
+  compass bias in the mount, the dashcam in Split View, the dashcam's Wide
+  view picking the ultra wide lens, and how hard a jolt
   the mount itself gives on rough roads.
 
 ## Disclaimer — use at your own risk
