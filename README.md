@@ -33,13 +33,21 @@ works with no signal after the first visit.
   sign. Settings › Style of each gauge has a menu per gauge to override this
   and mix looks.
 - **Weather (off by default):** Settings › Show the weather adds a small box
-  to the Drive page, between altitude and heading, with a picture of the sky
-  and the temperature. Tapped, it enlarges to show wind, the chance of rain or
-  snow in the next three hours, and how old the report is. Its picture follows the gauge
-  looks: a line drawing, a dot-matrix cloud whose rain falls as dots, or a
-  blocky LCD pictogram. It is the one feature that sends anything out: the
-  position, rounded to two decimal places (about a mile), goes to Open-Meteo.
-  Weather data by Open-Meteo.com, CC BY 4.0.
+  to the Drive page, between altitude and heading, with a picture of the sky,
+  the temperature and the wind. Tapped, it enlarges to show the weather now,
+  the next six hours and the next two days, headed by warnings for the next
+  12 hours worked out on the phone from the forecast: ice possible (air at or
+  under 2 °C with rain, snow, fog or frost about), below freezing, gusts from
+  50 km/h (red from 70), and snow. A warning gives the small box a yellow or
+  red edge and nothing else. Its picture follows the gauge looks: a line
+  drawing, a dot-matrix cloud whose rain falls as dots, or a blocky LCD
+  pictogram. It sends the position, rounded to two decimal places (about a
+  mile), to Open-Meteo. Weather data by Open-Meteo.com, CC BY 4.0.
+- **Official weather alerts (off by default, United States only):** Settings ›
+  Show official weather alerts adds the National Weather Service's active
+  alerts for where you are (wind advisory, winter storm warning and the like)
+  to the top of the warnings. It sends the same rounded position to
+  api.weather.gov.
 - **Turn directions (beta, off by default):** Settings › Beta, at the bottom.
   With a destination chosen, Dashboard fetches the route once, shows the next
   turn and its distance in a bar above the pages, draws the route on the Nav
@@ -192,9 +200,16 @@ GPS only works from the Pages address.
   stand-in voice, not on an iPhone. The service allows light personal use
   only: one request a second at most, no heavy use.
 
-- **Weather has not been run against the live service.** The build machine
-  could not reach Open-Meteo, so the tile was tested with a stand-in reply in
-  the documented shape. Open-Meteo's free service is for non-commercial use.
+- **The forecast has not been run against the live service.** From the build
+  machine Open-Meteo answered only "Daily API request limit exceeded" (a shared
+  address), so the tile was tested with a stand-in reply in the shape its
+  documentation gives. The alerts service was called for real from a browser
+  (2026-12-19) and answered, with no alerts active; an alert on screen was
+  tested with a stand-in reply. Open-Meteo's free service is for
+  non-commercial use.
+- **The ice warning is a guess.** It comes from forecast air temperature and
+  moisture, not from the road, and the marks for cold and wind are judgment
+  calls set at the top of `web/weather.js`.
 
 - **Older iPhones are untested.** The layout uses features from iOS 16. Plain
   fallbacks are in the stylesheet for older versions, but they have not been

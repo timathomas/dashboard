@@ -192,6 +192,7 @@ const DEF = {
   odoU: 'km',
   tiles: {},
   wx: false,
+  wxAlerts: false, // official alerts from the US National Weather Service
   turns: false,
   limit: false,
   hdgLead: 'card', // the large part of the heading: compass point, or degrees
@@ -1505,7 +1506,7 @@ function applyS() {
   $('#tripU').textContent = u.distL
   $('#alert').value = Math.round(S.alertMs * u.spd)
   $('#gmax').value = gMax()
-  ;['mirror', 'solo', 'wx', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio', 'camWide'].forEach(
+  ;['mirror', 'solo', 'wx', 'wxAlerts', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio', 'camWide'].forEach(
     k => ($('#' + k).checked = !!S[k]),
   )
   $('#pitchWarn').value = S.pitchWarn
@@ -1538,7 +1539,7 @@ $$('.seg button').forEach(
       applyS()
     }),
 )
-;['mirror', 'solo', 'wx', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio', 'camWide'].forEach(
+;['mirror', 'solo', 'wx', 'wxAlerts', 'turns', 'speak', 'limit', 'northUp', 'beep', 'invPitch', 'invRoll', 'camAudio', 'camWide'].forEach(
   k =>
     ($('#' + k).onchange = e => {
       S[k] = e.target.checked

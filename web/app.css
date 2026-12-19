@@ -261,7 +261,13 @@ main {
 }
 /* the Tape fades out toward both edges */
 .gWrap.fade {
-  -webkit-mask-image: linear-gradient(to right, transparent 8%, #000 36%, #000 64%, transparent 92%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 8%,
+    #000 36%,
+    #000 64%,
+    transparent 92%
+  );
   mask-image: linear-gradient(to right, transparent 8%, #000 36%, #000 64%, transparent 92%);
 }
 .gLayer {
@@ -497,10 +503,10 @@ main {
   margin-top: 6px;
 }
 .wx.big .v {
-  font-size: min(38cqh, 17cqw);
+  font-size: min(17cqh, 11cqw);
 }
 .wx.big .wxTxt {
-  font-size: clamp(14px, 8cqh, 26px);
+  font-size: clamp(11px, min(5cqh, 3.3cqw), 20px);
 }
 /* posted speed limit, in the corner of the speedometer */
 .lim {
@@ -602,7 +608,10 @@ main {
 :is([data-theme='studio'], [data-theme='lcd'], [data-theme='vfd'], [data-theme='amber']) .turnBar {
   border-radius: 6px;
 }
-:is([data-theme='studio'], [data-theme='lcd'], [data-theme='vfd'], [data-theme='amber']) .turnBar > div small {
+:is([data-theme='studio'], [data-theme='lcd'], [data-theme='vfd'], [data-theme='amber'])
+  .turnBar
+  > div
+  small {
   text-transform: uppercase;
   letter-spacing: 0.07em;
   font-size: 11px;
@@ -780,8 +789,124 @@ main {
 .wx .v small {
   display: none;
 }
-.wx:not(.big) :is(.wxTxt, #wxAge) {
+.wx:not(.big) .v {
+  font-size: min(24cqh, 28cqw);
+}
+/* the wind, under the temperature in the small box */
+.wxW {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-size: 13px;
+  font-size: min(16cqh, 15cqw);
+  line-height: 1;
+  white-space: nowrap;
+  margin-top: 0.2em;
+}
+.wxW small {
+  font-size: 0.72em;
+  color: var(--dim);
+}
+.wx:not(.big) :is(.wxTxt, #wxAge, .wxHz, .wxFc),
+.wx.big .wxW {
   display: none;
+}
+/* a warning shows on the small box as its edge alone, so the box stays three things to read */
+.wx[data-hz='warn'] {
+  box-shadow: inset 0 0 0 2px var(--warn);
+}
+.wx[data-hz='bad'] {
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+/* enlarged: warnings, the weather now, the next hours, then the next days */
+.wxHz {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: clamp(11px, min(5.6cqh, 3.6cqw), 20px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.wxHz div {
+  padding-left: 0.6em;
+  border-left: 3px solid var(--warn);
+  color: var(--warn);
+}
+.wxHz .bad {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.wxFc {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: clamp(9px, min(4.6cqh, 3cqw), 17px);
+  line-height: 1.15;
+}
+/* a narrow box, as in Split View: four hours, and the days one above the other */
+@container (max-width: 300px) {
+  .wxH:nth-child(n + 5) {
+    display: none;
+  }
+  .wxDs {
+    grid-auto-flow: row;
+  }
+  .wx.big .wxRow {
+    gap: 8px;
+  }
+}
+.wxFc[data-n='0'] {
+  display: none;
+}
+.wxHs,
+.wxDs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+:is(.wxH, .wxD) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--dim);
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+.wxD {
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 2px 0.6em;
+  padding: 4px 6px;
+}
+:is(.wxH, .wxD)[data-none='1'] {
+  visibility: hidden;
+}
+:is(.wxH, .wxD) b {
+  color: var(--ink);
+  font-size: 1.3em;
+}
+.wxD b small {
+  font-weight: 400;
+  color: var(--dim);
+  margin-left: 0.4em;
+}
+:is(.wxH, .wxD) .wxI {
+  color: var(--ink);
+  font-size: 1.25em;
+  line-height: 1;
+}
+:is(.wxH, .wxD)[data-gust='1'] > span:last-child,
+.wxH[data-cold='1'] b,
+.wxD[data-cold='1'] b small {
+  color: var(--warn);
 }
 .wxOn .drive .wx.big {
   align-items: stretch;
@@ -792,8 +917,14 @@ main {
 }
 .wx.big .wxRow {
   flex-direction: row;
-  align-items: flex-end;
+  align-items: center;
   gap: 14px;
+  margin-block: auto;
+  padding-block: 4px;
+  flex: none;
+}
+.wx.big .wxTxt {
+  max-height: none;
 }
 .wx.big .v {
   flex-direction: row;

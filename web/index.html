@@ -98,10 +98,13 @@
               </div>
               <div class="tile wx" id="wxTile">
                 <div class="l"><span>Weather</span><span id="wxAge"></span></div>
+                <div class="wxHz" id="wxHz"></div>
                 <div class="wxRow">
                   <div class="v"><span id="wxIco"></span><span><span id="wxT">—</span><small id="wxU">°F</small></span></div>
+                  <div class="wxW"><b id="wxW"></b><small id="wxWU"></small></div>
                   <div class="wxTxt"><b id="wxSky"></b><span id="wxWind"></span></div>
                 </div>
+                <div class="wxFc" id="wxFc"></div>
               </div>
             </div>
 
@@ -337,6 +340,14 @@
               >Needs signal. Sends your position, rounded to about a mile, to Open-Meteo</small
             ></span
           ><input type="checkbox" id="wx"
+        /></label>
+        <label class="row"
+          ><span
+            >Show official weather alerts<br /><small
+              >United States only. Needs the weather switched on. Sends your position, rounded to
+              about a mile, to the National Weather Service</small
+            ></span
+          ><input type="checkbox" id="wxAlerts"
         /></label>
         <div class="row">
           <span>Heading shows first</span>
@@ -941,14 +952,25 @@
         <h3>Weather</h3>
         <p>
           To see the weather where you are, open Settings and switch on <b>Show the weather</b>. A
-          small box on the Drive page, between altitude and heading, then shows a picture of the
-          sky and the temperature. Tap the box to enlarge it and read the rest: the wind, the
-          chance of rain in the next three hours, and how old the report is.
+          small box on the Drive page, between altitude and heading, then shows three things: a
+          picture of the sky, the temperature, and the wind with the direction it blows from.
         </p>
         <p>
-          Weather needs signal. With no signal the tile keeps showing the last report. It is also
-          the one feature that sends anything from the phone: your position, rounded to about a
-          mile, goes to the forecast service Open-Meteo. Weather data by Open-Meteo.com.
+          Tap the box to enlarge it. It then shows the weather now, the next six hours and the
+          next two days. Above them, in yellow or red, are warnings for the next 12 hours: ice or
+          freezing cold, strong gusts, and snow. When there is a warning, the small box has a
+          yellow or red edge. The ice warning is a guess from the forecast, not a reading of the
+          road, so a road can be icy with no warning.
+        </p>
+        <p>
+          In the United States you can also switch on <b>Show official weather alerts</b>. Alerts
+          from the National Weather Service, such as a wind advisory or a winter storm warning,
+          then head the list.
+        </p>
+        <p>
+          Weather needs signal. With no signal the tile keeps showing the last report. Weather
+          sends your position, rounded to about a mile, to the forecast service Open-Meteo, and
+          alerts send the same to the National Weather Service. Weather data by Open-Meteo.com.
         </p>
 
         <h3>Turn directions (beta)</h3>
