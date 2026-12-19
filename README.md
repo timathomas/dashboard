@@ -219,6 +219,9 @@ GPS only works from the Pages address.
 - No voice turn-by-turn. The Nav page is a straight-line bearing and a
   breadcrumb trail with no map tiles, so it works with no signal.
 - Location updates only while the app is on screen.
+- **With no cell signal the first GPS fix can take a few minutes.** The
+  iPhone has to find the satellites on its own. Dashboard keeps looking and
+  says so in the bottom bar; it works best with a clear view of the sky.
 - Dashcam footage can't go to Photos on its own: iOS only lets a web app save
   a video from a tap in the share sheet, so a jolt locks the footage and waits
   for one tap. Recording also stops when Dashboard leaves the screen, and the

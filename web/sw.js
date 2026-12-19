@@ -14,7 +14,7 @@
  * Bump CACHE on any change to the SHELL list.
  */
 
-const CACHE = 'dashboard-shell-v20'
+const CACHE = 'dashboard-shell-v21'
 
 const SHELL = [
   './',
@@ -82,7 +82,7 @@ self.addEventListener('fetch', (e) => {
   const nav = e.request.mode === 'navigate'
 
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: nav }).then(cached => {
+    caches.match(e.request, { ignoreSearch: nav, ignoreVary: true }).then(cached => {
       const network = fetch(e.request)
         .then(res => {
           if (res.ok && res.status !== 206) {
@@ -92,7 +92,12 @@ self.addEventListener('fetch', (e) => {
           }
           return res
         })
-        .catch(() => cached || (nav ? caches.match('./index.html') : Response.error()))
+        .catch(() =>
+          cached ||
+          (nav
+            ? caches.match('./index.html', { ignoreVary: true }).then(r => r || caches.match('./', { ignoreVary: true }))
+            : Response.error()),
+        )
       if (cached) {
         e.waitUntil(network.catch(() => {}))
         return cached

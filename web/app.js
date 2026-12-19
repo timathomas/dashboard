@@ -394,13 +394,25 @@ function grade() {
   const ref = [...gradeBuf].reverse().find(e => T.dist - e.d >= 40)
   return ref ? ((altF - ref.a) / (T.dist - ref.d)) * 100 : null
 }
+// With no cell signal the iPhone finds the satellites on its own, and the
+// first fix can take a few minutes. The watch has no timeout, so it keeps
+// looking; any other error restarts it. Only a blocked or missing GPS stops.
+let geoId = null,
+  geoAt = 0,
+  gpsMsg = ''
+function watchGps() {
+  if (geoId != null) navigator.geolocation.clearWatch(geoId)
+  geoAt = geoAt || Date.now()
+  geoId = navigator.geolocation.watchPosition(onPos, onErr, {
+    enableHighAccuracy: true,
+    maximumAge: 0,
+  })
+}
 function onErr(e) {
-  put(
-    '#gpsT',
-    e.code === 1
-      ? 'Location blocked: Settings › Privacy › Location Services › Safari Websites'
-      : 'GPS: ' + e.message,
-  )
+  if (e.code === 1) gpsMsg = 'Location blocked: Settings › Privacy › Location Services › Safari Websites'
+  else if (!('geolocation' in navigator)) gpsMsg = 'This phone has no GPS'
+  else return void setTimeout(watchGps, 3000)
+  put('#gpsT', gpsMsg)
 }
 
 /* ---------- compass & inclinometer ---------- */
@@ -502,13 +514,8 @@ function start() {
   addEventListener('deviceorientation', onOri)
   addEventListener('devicemotion', onMot)
   if (DEMO) runDemo()
-  else if ('geolocation' in navigator)
-    navigator.geolocation.watchPosition(onPos, onErr, {
-      enableHighAccuracy: true,
-      maximumAge: 0,
-      timeout: 20000,
-    })
-  else onErr({ code: 0, message: 'not available' })
+  else if ('geolocation' in navigator) watchGps()
+  else onErr({ code: 0 })
   wake()
   cam.resume()
   route.unlock()
@@ -1343,7 +1350,14 @@ function render() {
 
   const age = (Date.now() - live.lastFix) / 1000
   if (!live.lastFix) {
-    putA('#gps', 'class', '')
+    putA('#gps', 'class', started && !DEMO && !gpsMsg ? 'finding' : '')
+    if (started && !DEMO && !gpsMsg)
+      put(
+        '#gpsT',
+        Date.now() - geoAt < 20000
+          ? 'Finding GPS'
+          : 'GPS may take minutes',
+      )
   } else if (age > 10) {
     putA('#gps', 'class', '')
     put('#gpsT', 'GPS lost ' + Math.round(age) + 's')
@@ -1705,7 +1719,18 @@ async function offlineNote() {
   }
   const has = async list =>
     (await Promise.all(list.map(u => caches.match(new URL(u, location.href).href)))).every(Boolean)
-  const app = await has(['./', 'app.js', 'app.css', 'dashcam.js', 'fuel.js', 'fuelpix.js']),
+  const app = await has([
+      './',
+      'app.js',
+      'app.css',
+      'dashcam.js',
+      'fuel.js',
+      'fuelpix.js',
+      'weather.js',
+      'route.js',
+      'limit.js',
+      'colors.js',
+    ]),
     ocr = await has(['vendor/tesseract/worker.min.js', 'vendor/tesseract/eng.traineddata.gz'])
   note.textContent =
     (app

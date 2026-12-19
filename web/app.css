@@ -1057,8 +1057,19 @@ footer {
   font-size: 14px;
   color: var(--dim);
   white-space: nowrap;
+  min-width: 0;
+}
+/* a long GPS message trims itself rather than push the clock off */
+#gpsT {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* while it looks for a first fix, the GPS words get the room */
+#gps.finding + #wake {
+  display: none;
 }
 #gps i {
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -1076,6 +1087,8 @@ footer {
   font-weight: 700;
 }
 #wake {
+  flex-shrink: 50;
+  min-width: 0;
   font-size: 12px;
   color: var(--dim);
   white-space: nowrap;
